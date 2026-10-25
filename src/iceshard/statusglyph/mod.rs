@@ -30,7 +30,7 @@ unsafe extern "C" fn marth_iceshard_glyph_main(weapon: &mut L2CWeaponCommon) -> 
 
 unsafe extern "C" fn marth_iceshard_glyph_main_loop(weapon: &mut L2CWeaponCommon) -> L2CValue {
     if WorkModule::is_flag(weapon.module_accessor, WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_FLAG_KILL) {
-        notify_event_msc_cmd!(weapon, Hash40::new_raw(0x199c462b5d));
+        notify_event_msc_cmd!(weapon, Hash40::new("wn_msc_cmd_self_wn_remove"));
     }
 	return 0.into();
 }

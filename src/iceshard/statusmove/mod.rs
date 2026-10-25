@@ -23,7 +23,7 @@ unsafe extern "C" fn marth_iceshard_move_main(weapon: &mut L2CWeaponCommon) -> L
     
     // No close players, kill
     if d_boma.is_null() {
-        notify_event_msc_cmd!(weapon, Hash40::new_raw(0x199c462b5d));
+        notify_event_msc_cmd!(weapon, Hash40::new("wn_msc_cmd_self_wn_remove"));
         return 1.into();
     }
 
@@ -65,7 +65,7 @@ unsafe extern "C" fn marth_iceshard_move_main_loop(weapon: &mut L2CWeaponCommon)
     let life = WorkModule::get_int(weapon.module_accessor, WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_INT_LIFE);
     let is_touch = GroundModule::is_touch(weapon.module_accessor, *GROUND_TOUCH_FLAG_ALL as u32);
     if life <= 0 || is_touch {
-        notify_event_msc_cmd!(weapon, Hash40::new_raw(0x199c462b5d));
+        notify_event_msc_cmd!(weapon, Hash40::new("wn_msc_cmd_self_wn_remove"));
     }
     0.into()
 }
