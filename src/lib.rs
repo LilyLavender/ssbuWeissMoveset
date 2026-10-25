@@ -25,6 +25,7 @@ use {
     smash_script::*,
     smashline::{*, Priority::*}
 };
+use table_const::*;
 
 // Weiss flags
 pub const FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_FIRE_USABLE : i32 = 0x200000E2;

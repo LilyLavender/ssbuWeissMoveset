@@ -50,7 +50,7 @@ unsafe extern "C" fn marth_iceshard_move_main(weapon: &mut L2CWeaponCommon) -> L
     WorkModule::set_int(boma, 60, WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_INT_LIFE);
 	MotionModule::change_motion(boma, Hash40::new("move"), 0.0, 1.0, false, 0.0, false, false);
 
-    weapon.global_table[0x15].assign(&L2CValue::Ptr(marth_iceshard_move_substatus as *const () as _));
+    weapon.global_table[SUB_STATUS].assign(&L2CValue::Ptr(marth_iceshard_move_substatus as *const () as _));
 	weapon.fastshift(L2CValue::Ptr(marth_iceshard_move_main_loop as *const () as _))
 }
 

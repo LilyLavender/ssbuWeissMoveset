@@ -5,7 +5,7 @@ unsafe extern "C" fn marth_speciallw_main(fighter: &mut L2CFighterCommon) -> L2C
 		return smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
 	}
     let boma = fighter.module_accessor;
-    if fighter.global_table[0x16] == *SITUATION_KIND_AIR {
+    if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_AIR {
         KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_AIR_STOP);
         GroundModule::correct(boma, smash::app::GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
         MotionModule::change_motion(boma, Hash40::new("special_air_lw"), 0.0, 1.0, false, 0.0, false, false);
@@ -26,7 +26,7 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
 
     let is_end = MotionModule::is_end(boma);
     if is_end {
-        if fighter.global_table[0x16] == *SITUATION_KIND_GROUND {
+        if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND {
             fighter.change_status(FIGHTER_STATUS_KIND_WAIT.into(), false.into());
         } else {
             fighter.change_status(FIGHTER_STATUS_KIND_FALL.into(), false.into());
@@ -38,8 +38,8 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
     }
     
     let is_changing = StatusModule::is_changing(boma);
-    if is_changing || fighter.global_table[0x17].get_i32() != fighter.global_table[0x16].get_i32() {
-        if fighter.global_table[0x16] == *SITUATION_KIND_GROUND {
+    if is_changing || fighter.global_table[PREV_SITUATION_KIND].get_i32() != fighter.global_table[SITUATION_KIND].get_i32() {
+        if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND {
             KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_GROUND_STOP);
             GroundModule::correct(boma, smash::app::GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND_CLIFF_STOP_ATTACK));
             fighter.sub_fighter_cliff_check(GROUND_CLIFF_CHECK_KIND_NONE.into());
@@ -62,14 +62,14 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
     }
 
     //if is_changing {
-        if fighter.global_table[0x17] == *SITUATION_KIND_AIR
-        && fighter.global_table[0x16] == *SITUATION_KIND_GROUND {
+        if fighter.global_table[PREV_SITUATION_KIND] == *SITUATION_KIND_AIR
+        && fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND {
             fighter.change_status(FIGHTER_STATUS_KIND_LANDING_FALL_SPECIAL.into(), false.into());
             return 1.into();
         }
-        let status_frame = fighter.global_table[0xe].get_f32();
-        if fighter.global_table[0x17] == *SITUATION_KIND_GROUND
-        && fighter.global_table[0x16] == *SITUATION_KIND_AIR
+        let status_frame = fighter.global_table[STATUS_FRAME].get_f32();
+        if fighter.global_table[PREV_SITUATION_KIND] == *SITUATION_KIND_GROUND
+        && fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_AIR
         && status_frame > 2.0 {
             fighter.change_status(FIGHTER_STATUS_KIND_FALL.into(), false.into());
             return 1.into();
@@ -100,7 +100,7 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
         WorkModule::on_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_GLYPH_TELEPORT_END);
     }
 
-    if fighter.global_table[0x16] == *SITUATION_KIND_GROUND {
+    if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND {
         let entry_id = WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID) as usize;
         let motion_frame = MotionModule::frame(boma);
         let half_height = WorkModule::get_param_float(boma, hash40("height"), 0) / 2.0;
@@ -271,7 +271,7 @@ unsafe extern "C" fn marth_speciallw_hit_main(fighter: &mut L2CFighterCommon) ->
 		return smashline::original_status(Main, fighter, *FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT)(fighter);
 	}
     let boma = fighter.module_accessor;
-	if fighter.global_table[0x16] == *SITUATION_KIND_AIR {
+	if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_AIR {
         KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_AIR_STOP);
         GroundModule::correct(boma, smash::app::GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
         MotionModule::change_motion(boma, Hash40::new("special_air_lw_hit"), 0.0, 1.0, false, 0.0, false, false);
