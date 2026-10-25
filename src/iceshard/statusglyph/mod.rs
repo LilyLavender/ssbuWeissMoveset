@@ -22,7 +22,7 @@ unsafe extern "C" fn marth_iceshard_glyph_pre(weapon: &mut L2CWeaponCommon) -> L
 
 unsafe extern "C" fn marth_iceshard_glyph_main(weapon: &mut L2CWeaponCommon) -> L2CValue {
     let owner_boma = &mut *sv_battle_object::module_accessor((WorkModule::get_int(weapon.module_accessor, *WEAPON_INSTANCE_WORK_ID_INT_LINK_OWNER)) as u32);
-    let glyph_id = (*(weapon.module_accessor)).battle_object_id as i64;
+    let glyph_id = (*(weapon.module_accessor)).battle_object_id as u64;
     WorkModule::set_int64(owner_boma, glyph_id, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_ICESHARD_ID);
 	MotionModule::change_motion(weapon.module_accessor, Hash40::new("glyph"), 0.0, 1.0, false, 0.0, false, false);
 	weapon.fastshift(L2CValue::Ptr(marth_iceshard_glyph_main_loop as *const () as _))

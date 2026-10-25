@@ -95,25 +95,25 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("combo_attack_12_end"), 0, 36.0));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("combo_attack_13_end"), 0, 36.0));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("walk_accel_mul"), 0, 0.11));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("walk_accel_max"), 0, 1.12));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("walk_speed_max"), 0, 1.12));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("ground_brake"), 0, 0.13));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("run_accel_mul"), 0, 0.11));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("run_accel_add"), 0, 0.04));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("run_speed_max"), 0, 2.06));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("dash_speed"), 0, 2.48));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_accel_x_mul"), 0, 0.04));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_accel_x_stable"), 0, 1.134));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_speed_x_stable"), 0, 1.134));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_brake_x"), 0, 0.009));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_accel_y"), 0, 0.092));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_accel_y_stable"), 0, 1.65));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_break_y"), 0, 0.009));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_speed_y_stable"), 0, 1.65));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_brake_y"), 0, 0.009));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("dive_speed_y"), 0, 2.64));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_inital_y"), 0, 19.58));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_initial_y"), 0, 19.58));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_y"), 0, 35.6));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("mini_jump_y"), 0, 17.18));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_aerial_y"), 0, 35.6));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_speed_x_max"), 0, 1.3));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_aerial_speed_x_max"), 0, 0.9));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_aerial_speed_x_mul"), 0, 0.9));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("weight"), 0, 86.0));
 
     if lowest_color == -1 {
@@ -161,7 +161,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
 		is_plural_message: the_csk_collection_api::BoolType::Overwrite(false), 
 		is_plural_narration: the_csk_collection_api::BoolType::Overwrite(false), 
 		is_article: the_csk_collection_api::BoolType::Overwrite(false), 
-		unk_0x112b7bb52a: the_csk_collection_api::BoolType::Overwrite(false), 
+		has_multiple_face: the_csk_collection_api::BoolType::Overwrite(false), 
 		result_pf0: the_csk_collection_api::BoolType::Overwrite(true), 
 		result_pf1: the_csk_collection_api::BoolType::Overwrite(true), 
 		result_pf2: the_csk_collection_api::BoolType::Overwrite(true), 
@@ -183,7 +183,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
 				(0x1BFB79118F /* characall_label_article_c05 */, the_csk_collection_api::Hash40Type::Overwrite(0x0)), 
 				(0x1B62704035 /* characall_label_article_c06 */, the_csk_collection_api::Hash40Type::Overwrite(0x0)), 
 				(0x1B157770A3 /* characall_label_article_c07 */, the_csk_collection_api::Hash40Type::Overwrite(0x0)), 
-				(0x160ab9eb98, the_csk_collection_api::Hash40Type::Overwrite(0xC629A3E1A /* ui_chara_ike */)),
+				(0x160ab9eb98, the_csk_collection_api::Hash40Type::Overwrite(0xEBBFB31DC /* ui_chara_marth */)),
 		])), 
 		extra_index_maps: the_csk_collection_api::UnsignedByteMap::Overwrite(std::collections::HashMap::from([
 				(0x915C075DE /* c00_index */, the_csk_collection_api::UnsignedByteType::Overwrite(0)), 
