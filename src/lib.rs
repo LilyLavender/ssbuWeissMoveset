@@ -42,7 +42,8 @@ pub const FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R : i32 = 0x55;
 pub const FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G : i32 = 0x56;
 pub const FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B : i32 = 0x57;
 // iceshard
-pub static mut FIGHTER_MARTH_GENERATE_ARTICLE_ICESHARD: i32 = 0;
+pub static mut FIGHTER_MARTH_GENERATE_ARTICLE_ICESHARD : i32 = -1;
+pub static mut WEAPON_KIND_MARTH_ICESHARD : i32 = -1;
 pub const WEAPON_MARTH_ICESHARD_STATUS_KIND_GLYPH: i32 = 0x0;
 pub const WEAPON_MARTH_ICESHARD_STATUS_KIND_MOVE: i32 = 0x1;
 pub const WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_INT_LIFE: i32 = 0x10000009;
@@ -91,7 +92,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
     }
 	
 	param_config::disable_kirby_copy(*FIGHTER_KIND_MARTH, marked_slots.clone());
-	param_config::disable_villager_pocket(*FIGHTER_KIND_MARTH, marked_slots.clone(), *WEAPON_KIND_LINK_SWORD_BEAM);
+	param_config::disable_villager_pocket(*FIGHTER_KIND_MARTH, marked_slots.clone(), unsafe { WEAPON_KIND_MARTH_ICESHARD });
 	param_config::update_int_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("attack_combo_max"), 0, 3));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("combo_attack_12_end"), 0, 36.0));
 	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("combo_attack_13_end"), 0, 36.0));
@@ -351,7 +352,9 @@ pub fn main() {
     }
 
 	unsafe {
-		FIGHTER_MARTH_GENERATE_ARTICLE_ICESHARD += smashline::clone_weapon("link", *WEAPON_KIND_LINK_SWORD_BEAM, "marth", "iceshard", false);
+		let iceshard = smashline::clone_weapon("marth", "iceshard", *WEAPON_KIND_LINK_SWORD_BEAM, false);
+		FIGHTER_MARTH_GENERATE_ARTICLE_ICESHARD = iceshard.generate_id;
+		WEAPON_KIND_MARTH_ICESHARD = iceshard.weapon_id;
 	}
     
 	aerials::install();
