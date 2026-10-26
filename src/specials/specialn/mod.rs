@@ -101,7 +101,6 @@ unsafe extern "C" fn marth_specialn_end(fighter: &mut L2CFighterCommon) -> L2CVa
 }
 
 unsafe extern "C" fn marth_game_specialn(agent: &mut L2CAgentBase) {
-    let entry_id = WorkModule::get_int(agent.module_accessor, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID) as usize;
 	let selected_dust = WorkModule::get_int(agent.module_accessor, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
 	if selected_dust == 0 { // Normal
 		frame(agent.lua_state_agent, 9.0);

@@ -92,8 +92,8 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
             GroundModule::set_collidable(boma, false);
             JostleModule::set_status(boma, false);
             let pos = helper::get_glyph_position(boma);
-            let new_pos = &Vector3f{ x: (*pos).x, y: (*pos).y - 10.0, z: (*pos).z };
-            PostureModule::set_pos(boma, pos);
+            let new_pos = Vector3f { x: (*pos).x, y: (*pos).y - 10.0, z: (*pos).z };
+            PostureModule::set_pos(boma, &new_pos);
             helper::kill_glyph(boma);
         }
         WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_GLYPH_TELEPORT);
@@ -101,10 +101,8 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
     }
 
     if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND {
-        let entry_id = WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID) as usize;
         let motion_frame = MotionModule::frame(boma);
         let half_height = WorkModule::get_param_float(boma, hash40("height"), 0) / 2.0;
-        let facing = PostureModule::lr(boma);
 
         if motion_frame >= 10.0 && motion_frame <= 44.0 {
             let fire_usable = WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_FIRE_USABLE);
@@ -263,7 +261,7 @@ unsafe extern "C" fn marth_game_specialairlw(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn marth_effect_specialairlw(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn marth_effect_specialairlw(_agent: &mut L2CAgentBase) {
 }
 
 unsafe extern "C" fn marth_speciallw_hit_main(fighter: &mut L2CFighterCommon) -> L2CValue {
@@ -281,11 +279,7 @@ unsafe extern "C" fn marth_speciallw_hit_main(fighter: &mut L2CFighterCommon) ->
         MotionModule::change_motion(boma, Hash40::new("special_lw_hit"), 0.0, 1.0, false, 0.0, false, false);
     }
     macros::EFFECT(fighter, Hash40::new("marth_entry"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
-    let entry_id = WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID) as usize;
-    let motion_frame = MotionModule::frame(boma);
-    let facing = PostureModule::lr(boma);
     let selected_dust = WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-    let perc_select = WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
     if selected_dust == 1 { // Fire
         WorkModule::set_float(boma, 4.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
 		WorkModule::set_float(boma, 0.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);

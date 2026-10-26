@@ -5,7 +5,6 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
 
 	if is_weiss(boma) {
 		// Mode switching
-		let entry_id = WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID) as usize;
 		let kinetic_motion = std::mem::transmute::<u64, &mut smash::app::FighterKineticEnergyMotion>(KineticModule::get_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_MOTION));
 		let selected_dust = WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
 		if selected_dust == 1 { // Fire

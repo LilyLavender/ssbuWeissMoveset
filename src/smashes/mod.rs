@@ -2,7 +2,6 @@ use super::*;
 
 // Attacks4
 unsafe extern "C" fn marth_game_attacks4(agent: &mut L2CAgentBase) {
-    let entry_id = WorkModule::get_int(agent.module_accessor, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID) as usize;
     let selected_dust = WorkModule::get_int(agent.module_accessor, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
 	let mut dirY = 0.0;
 	let mut dirZ = 10.0;
