@@ -39,11 +39,7 @@ unsafe extern "C" fn marth_iceshard_move_main(weapon: &mut L2CWeaponCommon) -> L
     let speed_y = (d_pox_y - w_pos_y) / c * ICESHARD_HOMING_SPEED;
 
     // Set speed
-    weapon.clear_lua_stack();
-    weapon.push_lua_stack(&mut L2CValue::new_int(*WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL as u64));
-    weapon.push_lua_stack(&mut L2CValue::new_num(speed_x));
-    weapon.push_lua_stack(&mut L2CValue::new_num(speed_y));
-    sv_kinetic_energy::set_speed(weapon.lua_state_agent);
+    sv_kinetic_energy!(set_speed, weapon, *WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, speed_x, speed_y);
     let rot_x = speed_y.atan2(speed_x).to_degrees();
     PostureModule::set_rot(boma, &Vector3f{ x: rot_x, y: 0.0, z: 0.0 }, 0);
 

@@ -28,12 +28,8 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
             WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
             WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
             smash::app::lua_bind::FighterKineticEnergyMotion::set_speed_mul(kinetic_motion, DUST_LIGHTNING_MOTION_SPEED_MUL);
-            fighter.clear_lua_stack();
-            lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, DUST_LIGHTNING_AIR_SPEED_LIMIT);
-            sv_kinetic_energy::set_limit_speed(fighter.lua_state_agent);
-            fighter.clear_lua_stack();
-            lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, DUST_LIGHTNING_AIR_SPEED_STABLE);
-            sv_kinetic_energy::set_stable_speed(fighter.lua_state_agent);
+            sv_kinetic_energy!(set_limit_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, DUST_LIGHTNING_AIR_SPEED_LIMIT);
+            sv_kinetic_energy!(set_stable_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, DUST_LIGHTNING_AIR_SPEED_STABLE);
             AttackModule::set_power_up(boma, DUST_LIGHTNING_ATTACK_POWER_MUL);
             AttackModule::set_reaction_mul(boma, DUST_LIGHTNING_ATTACK_REACTION_MUL);
             DamageModule::set_damage_mul(boma, DUST_LIGHTNING_DAMAGE_TAKEN_MUL);
@@ -43,9 +39,7 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
             WorkModule::set_float(boma, DUST_ICE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
             WorkModule::set_float(boma, DUST_ICE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
             smash::app::lua_bind::FighterKineticEnergyMotion::set_speed_mul(kinetic_motion, DUST_ICE_MOTION_SPEED_MUL);
-            fighter.clear_lua_stack();
-            lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, DUST_ICE_AIR_SPEED_STABLE);
-            sv_kinetic_energy::set_stable_speed(fighter.lua_state_agent);
+            sv_kinetic_energy!(set_stable_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, DUST_ICE_AIR_SPEED_STABLE);
             AttackModule::set_power_up(boma, DUST_ICE_ATTACK_POWER_MUL);
             AttackModule::set_reaction_mul(boma, DUST_ICE_ATTACK_REACTION_MUL);
             DamageModule::set_damage_mul(boma, DUST_ICE_DAMAGE_TAKEN_MUL);
