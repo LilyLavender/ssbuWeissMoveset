@@ -2,8 +2,8 @@ use super::*;
 
 unsafe extern "C" fn marth_speciallw_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     if !is_weiss(fighter.module_accessor) {
-		return smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
-	}
+        return smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
+    }
     let boma = fighter.module_accessor;
     if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_AIR {
         KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_AIR_STOP);
@@ -14,7 +14,7 @@ unsafe extern "C" fn marth_speciallw_main(fighter: &mut L2CFighterCommon) -> L2C
         GroundModule::correct(boma, smash::app::GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND_CLIFF_STOP));
         MotionModule::change_motion(boma, Hash40::new("special_lw"), 0.0, 1.0, false, 0.0, false, false);
     }
-	fighter.sub_shift_status_main(L2CValue::Ptr(marth_speciallw_main_loop as *const () as _))
+    fighter.sub_shift_status_main(L2CValue::Ptr(marth_speciallw_main_loop as *const () as _))
 }
 
 unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
@@ -45,7 +45,7 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
             fighter.sub_fighter_cliff_check(GROUND_CLIFF_CHECK_KIND_NONE.into());
             if !WorkModule::is_flag(boma, *FIGHTER_MARTH_STATUS_SPECIAL_LW_FLAG_CONTINUE_MOT) {
                 MotionModule::change_motion(boma, Hash40::new("special_lw"), 0.0, 1.0, false, 0.0, false, false);
-				WorkModule::on_flag(boma, *FIGHTER_MARTH_STATUS_SPECIAL_LW_FLAG_CONTINUE_MOT)
+                WorkModule::on_flag(boma, *FIGHTER_MARTH_STATUS_SPECIAL_LW_FLAG_CONTINUE_MOT)
             } else {
                 MotionModule::change_motion_inherit_frame(boma, Hash40::new("special_lw"), -1.0, 1.0, 0.0, false, false);
             }
@@ -54,8 +54,8 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
             fighter.sub_fighter_cliff_check(GROUND_CLIFF_CHECK_KIND_ON_DROP_BOTH_SIDES.into());
             if !WorkModule::is_flag(boma, *FIGHTER_MARTH_STATUS_SPECIAL_LW_FLAG_CONTINUE_MOT) {
                 MotionModule::change_motion(boma, Hash40::new("special_air_lw"), 0.0, 1.0, false, 0.0, false, false);
-				WorkModule::on_flag(boma, *FIGHTER_MARTH_STATUS_SPECIAL_LW_FLAG_CONTINUE_MOT)
-			} else {
+                WorkModule::on_flag(boma, *FIGHTER_MARTH_STATUS_SPECIAL_LW_FLAG_CONTINUE_MOT)
+            } else {
                 MotionModule::change_motion_inherit_frame(boma, Hash40::new("special_air_lw"), -1.0, 1.0, 0.0, false, false);
             }
         }
@@ -164,45 +164,45 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
 
 unsafe extern "C" fn marth_speciallw_pre(fighter: &mut L2CFighterCommon) -> L2CValue {
     if !is_weiss(fighter.module_accessor) {
-		return smashline::original_status(Pre, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
-	}
-	StatusModule::init_settings(
-		fighter.module_accessor, 
-		smash::app::SituationKind(*SITUATION_KIND_NONE),  
-		*FIGHTER_KINETIC_TYPE_UNIQ, 
-		GROUND_CORRECT_KIND_KEEP.into(), 
-		smash::app::GroundCliffCheckKind(*GROUND_CLIFF_CHECK_KIND_NONE), 
-		true, 
-		FIGHTER_STATUS_WORK_KEEP_FLAG_NONE_FLAG.into(), 
-		*FIGHTER_STATUS_WORK_KEEP_FLAG_NONE_INT, 
-		FIGHTER_STATUS_WORK_KEEP_FLAG_NONE_FLOAT.into(), 
-		0
-	);
-	FighterStatusModuleImpl::set_fighter_status_data(
-		fighter.module_accessor, 
-		false, 
-		*FIGHTER_TREADED_KIND_NO_REAC, 
-		false, 
-		false, 
-		false, 
-		(*FIGHTER_LOG_MASK_FLAG_ATTACK_KIND_SPECIAL_LW | *FIGHTER_LOG_MASK_FLAG_ACTION_TRIGGER_ON) as u64, 
-		0, 
-		0,
-		0
-	);
-	return 0.into();
+        return smashline::original_status(Pre, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
+    }
+    StatusModule::init_settings(
+        fighter.module_accessor, 
+        smash::app::SituationKind(*SITUATION_KIND_NONE),  
+        *FIGHTER_KINETIC_TYPE_UNIQ, 
+        GROUND_CORRECT_KIND_KEEP.into(), 
+        smash::app::GroundCliffCheckKind(*GROUND_CLIFF_CHECK_KIND_NONE), 
+        true, 
+        FIGHTER_STATUS_WORK_KEEP_FLAG_NONE_FLAG.into(), 
+        *FIGHTER_STATUS_WORK_KEEP_FLAG_NONE_INT, 
+        FIGHTER_STATUS_WORK_KEEP_FLAG_NONE_FLOAT.into(), 
+        0
+    );
+    FighterStatusModuleImpl::set_fighter_status_data(
+        fighter.module_accessor, 
+        false, 
+        *FIGHTER_TREADED_KIND_NO_REAC, 
+        false, 
+        false, 
+        false, 
+        (*FIGHTER_LOG_MASK_FLAG_ATTACK_KIND_SPECIAL_LW | *FIGHTER_LOG_MASK_FLAG_ACTION_TRIGGER_ON) as u64, 
+        0, 
+        0,
+        0
+    );
+    return 0.into();
 }
 
 unsafe extern "C" fn marth_speciallw_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     if !is_weiss(fighter.module_accessor) {
-		return smashline::original_status(End, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
-	}
+        return smashline::original_status(End, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
+    }
     let boma = fighter.module_accessor;
-	GroundModule::set_passable_check(boma, true);
+    GroundModule::set_passable_check(boma, true);
     GroundModule::set_collidable(boma, true);
     JostleModule::set_status(boma, true);
     WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_GLYPH_TELEPORT);
-	0.into()
+    0.into()
 }
 
 unsafe extern "C" fn marth_game_speciallw(agent: &mut L2CAgentBase) {
@@ -231,7 +231,7 @@ unsafe extern "C" fn marth_game_speciallwhit(agent: &mut L2CAgentBase) {
 }
 
 unsafe extern "C" fn marth_game_specialairlw(agent: &mut L2CAgentBase) {
-	if macros::is_excute(agent) {
+    if macros::is_excute(agent) {
         WorkModule::on_flag(agent.module_accessor, *FIGHTER_STATUS_ATTACK_AIR_FLAG_LANDING_CLEAR_SPEED);
         WorkModule::on_flag(agent.module_accessor, *FIGHTER_INSTANCE_WORK_ID_FLAG_NO_SPEED_OPERATION_CHK);
         macros::SET_SPEED_EX(agent, 0, 0.5, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN);
@@ -266,10 +266,10 @@ unsafe extern "C" fn marth_effect_specialairlw(_agent: &mut L2CAgentBase) {
 
 unsafe extern "C" fn marth_speciallw_hit_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     if !is_weiss(fighter.module_accessor) {
-		return smashline::original_status(Main, fighter, *FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT)(fighter);
-	}
+        return smashline::original_status(Main, fighter, *FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT)(fighter);
+    }
     let boma = fighter.module_accessor;
-	if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_AIR {
+    if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_AIR {
         KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_AIR_STOP);
         GroundModule::correct(boma, smash::app::GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
         MotionModule::change_motion(boma, Hash40::new("special_air_lw_hit"), 0.0, 1.0, false, 0.0, false, false);
@@ -282,25 +282,25 @@ unsafe extern "C" fn marth_speciallw_hit_main(fighter: &mut L2CFighterCommon) ->
     let selected_dust = WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
     if selected_dust == DUST_TYPE_NORMAL {
         WorkModule::set_float(boma, DUST_NONE_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
-		WorkModule::set_float(boma, DUST_NONE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
-		WorkModule::set_float(boma, DUST_NONE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
+        WorkModule::set_float(boma, DUST_NONE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
+        WorkModule::set_float(boma, DUST_NONE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
         WorkModule::set_float(boma, DUST_PERCENT_AT_SELECTION_NONE, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
     } else if selected_dust == DUST_TYPE_FIRE {
         WorkModule::set_float(boma, DUST_FIRE_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
-		WorkModule::set_float(boma, DUST_FIRE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
-		WorkModule::set_float(boma, DUST_FIRE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
+        WorkModule::set_float(boma, DUST_FIRE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
+        WorkModule::set_float(boma, DUST_FIRE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
         WorkModule::set_float(boma, DamageModule::damage(boma, 0), FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
         WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_FIRE_USABLE);
     } else if selected_dust == DUST_TYPE_LIGHTNING {
         WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
-		WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
-		WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
+        WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
+        WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
         WorkModule::set_float(boma, DamageModule::damage(boma, 0), FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
         WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_LIGHTNING_USABLE);
     } else if selected_dust == DUST_TYPE_ICE {
         WorkModule::set_float(boma, DUST_ICE_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
-		WorkModule::set_float(boma, DUST_ICE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
-		WorkModule::set_float(boma, DUST_ICE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
+        WorkModule::set_float(boma, DUST_ICE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
+        WorkModule::set_float(boma, DUST_ICE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
         WorkModule::set_float(boma, DamageModule::damage(boma, 0), FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
         WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_ICE_USABLE);
     }

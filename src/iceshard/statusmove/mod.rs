@@ -28,30 +28,30 @@ unsafe extern "C" fn marth_iceshard_move_main(weapon: &mut L2CWeaponCommon) -> L
     }
 
     // Get positions
-	let w_pos_x = PostureModule::pos_x(boma);
-	let w_pos_y = PostureModule::pos_y(boma);
-	let d_pos_x = PostureModule::pos_x(d_boma);
-	let d_pox_y = PostureModule::pos_y(d_boma) + (WorkModule::get_param_float(d_boma, hash40("height"), 0) / 2.0);
-	
-	// Compute x and y components to be added to new speed
-	let c = ((w_pos_x - d_pos_x).powf(2.0) + (w_pos_y - d_pox_y).powf(2.0)).powf(0.5);
-	let speed_x = (d_pos_x - w_pos_x) / c * ICESHARD_HOMING_SPEED;
-	let speed_y = (d_pox_y - w_pos_y) / c * ICESHARD_HOMING_SPEED;
+    let w_pos_x = PostureModule::pos_x(boma);
+    let w_pos_y = PostureModule::pos_y(boma);
+    let d_pos_x = PostureModule::pos_x(d_boma);
+    let d_pox_y = PostureModule::pos_y(d_boma) + (WorkModule::get_param_float(d_boma, hash40("height"), 0) / 2.0);
+
+    // Compute x and y components to be added to new speed
+    let c = ((w_pos_x - d_pos_x).powf(2.0) + (w_pos_y - d_pox_y).powf(2.0)).powf(0.5);
+    let speed_x = (d_pos_x - w_pos_x) / c * ICESHARD_HOMING_SPEED;
+    let speed_y = (d_pox_y - w_pos_y) / c * ICESHARD_HOMING_SPEED;
 
     // Set speed
-	weapon.clear_lua_stack();
-	weapon.push_lua_stack(&mut L2CValue::new_int(*WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL as u64));
-	weapon.push_lua_stack(&mut L2CValue::new_num(speed_x));
-	weapon.push_lua_stack(&mut L2CValue::new_num(speed_y));
-	sv_kinetic_energy::set_speed(weapon.lua_state_agent);
+    weapon.clear_lua_stack();
+    weapon.push_lua_stack(&mut L2CValue::new_int(*WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL as u64));
+    weapon.push_lua_stack(&mut L2CValue::new_num(speed_x));
+    weapon.push_lua_stack(&mut L2CValue::new_num(speed_y));
+    sv_kinetic_energy::set_speed(weapon.lua_state_agent);
     let rot_x = speed_y.atan2(speed_x).to_degrees();
     PostureModule::set_rot(boma, &Vector3f{ x: rot_x, y: 0.0, z: 0.0 }, 0);
 
     WorkModule::set_int(boma, ICESHARD_LIFE_FRAMES, WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_INT_LIFE);
-	MotionModule::change_motion(boma, Hash40::new("move"), 0.0, 1.0, false, 0.0, false, false);
+    MotionModule::change_motion(boma, Hash40::new("move"), 0.0, 1.0, false, 0.0, false, false);
 
     weapon.global_table[SUB_STATUS].assign(&L2CValue::Ptr(marth_iceshard_move_substatus as *const () as _));
-	weapon.fastshift(L2CValue::Ptr(marth_iceshard_move_main_loop as *const () as _))
+    weapon.fastshift(L2CValue::Ptr(marth_iceshard_move_main_loop as *const () as _))
 }
 
 unsafe extern "C" fn marth_iceshard_move_substatus(weapon: &mut L2CWeaponCommon) {
@@ -121,27 +121,27 @@ unsafe extern "C" fn get_boma_of_closest_player_front_close(actor_id: usize) -> 
             && ((facing == 1.0 && d.x_pos > actor_x) || (facing == -1.0 && d.x_pos < actor_x)) // In front of actor
         })
         .min_by(|a, b| a.distance.partial_cmp(&b.distance).unwrap())
-		.map(|fighter| fighter.boma)
-		.unwrap_or(std::ptr::null_mut());
+        .map(|fighter| fighter.boma)
+        .unwrap_or(std::ptr::null_mut());
     closest
 }
 
 unsafe extern "C" fn marth_iceshard_move_end(weapon: &mut L2CWeaponCommon) -> L2CValue {
     EffectModule::kill_kind(weapon.module_accessor, Hash40::new("weiss_ice_shard"), true, true);
-	return 0.into();
+    return 0.into();
 }
 
 unsafe extern "C" fn marth_iceshard_game_move(agent: &mut L2CAgentBase) {
-	if macros::is_excute(agent) {
-		macros::ATTACK_FP(agent, 0, 0, Hash40::new("top"), 8.0, 60, 40, 0, 20, 2.0, 0.0, 0.0, 0.0, Hash40::new("collision_attr_normal"), 0.0, 1.0, 1.0, false, false, 0, *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_MAGIC, *COLLISION_SITUATION_MASK_GA, false, *ATTACK_REGION_NONE, *COLLISION_CATEGORY_MASK_ALL, false, *COLLISION_PART_MASK_ALL, false, true, true, true, 0, false, false, *ATTACK_LR_CHECK_SPEED, false, false, false, false, false, *COLLISION_SHAPE_TYPE_SPHERE);
-	}
+    if macros::is_excute(agent) {
+        macros::ATTACK_FP(agent, 0, 0, Hash40::new("top"), 8.0, 60, 40, 0, 20, 2.0, 0.0, 0.0, 0.0, Hash40::new("collision_attr_normal"), 0.0, 1.0, 1.0, false, false, 0, *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_MAGIC, *COLLISION_SITUATION_MASK_GA, false, *ATTACK_REGION_NONE, *COLLISION_CATEGORY_MASK_ALL, false, *COLLISION_PART_MASK_ALL, false, true, true, true, 0, false, false, *ATTACK_LR_CHECK_SPEED, false, false, false, false, false, *COLLISION_SHAPE_TYPE_SPHERE);
+    }
 }
 
 unsafe extern "C" fn marth_iceshard_effect_move(agent: &mut L2CAgentBase) {
-	if macros::is_excute(agent) {
+    if macros::is_excute(agent) {
         macros::EFFECT_FOLLOW(agent, Hash40::new("weiss_ice_shard"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, true);
         macros::LAST_EFFECT_SET_RATE(agent, 0.9);
-	}
+    }
 }
 
 pub fn install() {

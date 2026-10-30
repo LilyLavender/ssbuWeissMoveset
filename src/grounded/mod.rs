@@ -215,7 +215,7 @@ unsafe extern "C" fn marth_effect_attacklw3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 4.0);
     if macros::is_excute(agent) {
         macros::FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 12, 0, -1, 0, 0, 0, 0.75, 0, 0, 0, 0, 0, 0, false);
-		macros::LAST_EFFECT_SET_RATE(agent, 0.8);
+        macros::LAST_EFFECT_SET_RATE(agent, 0.8);
     }
     frame(agent.lua_state_agent, 5.0);
     if macros::is_excute(agent) {
