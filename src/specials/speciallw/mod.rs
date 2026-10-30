@@ -70,7 +70,7 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
         let status_frame = fighter.global_table[STATUS_FRAME].get_f32();
         if fighter.global_table[PREV_SITUATION_KIND] == *SITUATION_KIND_GROUND
         && fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_AIR
-        && status_frame > 2.0 {
+        && status_frame > SPECIAL_LW_AIR_FALL_MIN_FRAME {
             fighter.change_status(FIGHTER_STATUS_KIND_FALL.into(), false.into());
             return 1.into();
         }
@@ -92,7 +92,7 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
             GroundModule::set_collidable(boma, false);
             JostleModule::set_status(boma, false);
             let pos = helper::get_glyph_position(boma);
-            let new_pos = Vector3f { x: (*pos).x, y: (*pos).y - 10.0, z: (*pos).z };
+            let new_pos = Vector3f { x: (*pos).x, y: (*pos).y - SPECIAL_LW_GLYPH_TELEPORT_DROP, z: (*pos).z };
             PostureModule::set_pos(boma, &new_pos);
             helper::kill_glyph(boma);
         }
@@ -104,51 +104,51 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
         let motion_frame = MotionModule::frame(boma);
         let half_height = WorkModule::get_param_float(boma, hash40("height"), 0) / 2.0;
 
-        if motion_frame >= 10.0 && motion_frame <= 44.0 {
+        if motion_frame >= SPECIAL_LW_MENU_FRAME_START && motion_frame <= SPECIAL_LW_MENU_FRAME_END {
             let fire_usable = WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_FIRE_USABLE);
             let lightning_usable = WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_LIGHTNING_USABLE);
             let ice_usable = WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_ICE_USABLE);
             // Summon effects
             if fire_usable {
                 macros::EFFECT(fighter, Hash40::new("sys_aura_light"), Hash40::new("top"), 0, half_height + 14.0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
-                macros::LAST_EFFECT_SET_COLOR(fighter, 4.0, 0.0, 0.0);
+                macros::LAST_EFFECT_SET_COLOR(fighter, DUST_FIRE_COLOR_R, DUST_FIRE_COLOR_G, DUST_FIRE_COLOR_B);
             }
             if lightning_usable {
                 macros::EFFECT(fighter, Hash40::new("sys_aura_light"), Hash40::new("top"), 0.0, half_height, 12.0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
-                macros::LAST_EFFECT_SET_COLOR(fighter, 4.0, 4.0, 0.0);
+                macros::LAST_EFFECT_SET_COLOR(fighter, DUST_LIGHTNING_COLOR_R, DUST_LIGHTNING_COLOR_G, DUST_LIGHTNING_COLOR_B);
             }
             if ice_usable {
                 macros::EFFECT(fighter, Hash40::new("sys_aura_light"), Hash40::new("top"), 0.0, half_height, -12.0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
-                macros::LAST_EFFECT_SET_COLOR(fighter, 0.0, 4.0, 4.0);
+                macros::LAST_EFFECT_SET_COLOR(fighter, DUST_ICE_COLOR_R, DUST_ICE_COLOR_G, DUST_ICE_COLOR_B);
             }
 
             // Handle switching
             if PostureModule::lr(boma) == 1.0 {
-                if ControlModule::get_stick_y(boma) > 0.707 && fire_usable {
-                    WorkModule::set_int(boma, 1, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
+                if ControlModule::get_stick_y(boma) > STICK_THRESHOLD && fire_usable {
+                    WorkModule::set_int(boma, DUST_TYPE_FIRE, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
                     fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                } else if ControlModule::get_stick_x(boma) < -0.707 && ice_usable {
-                    WorkModule::set_int(boma, 3, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
+                } else if ControlModule::get_stick_x(boma) < -STICK_THRESHOLD && ice_usable {
+                    WorkModule::set_int(boma, DUST_TYPE_ICE, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
                     fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                } else if ControlModule::get_stick_x(boma) > 0.707 && lightning_usable {
-                    WorkModule::set_int(boma, 2, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
+                } else if ControlModule::get_stick_x(boma) > STICK_THRESHOLD && lightning_usable {
+                    WorkModule::set_int(boma, DUST_TYPE_LIGHTNING, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
                     fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                } else if ControlModule::get_stick_y(boma) < -0.707 {
-                    WorkModule::set_int(boma, 0, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
+                } else if ControlModule::get_stick_y(boma) < -STICK_THRESHOLD {
+                    WorkModule::set_int(boma, DUST_TYPE_NORMAL, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
                     fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
                 }
             } else {
-                if ControlModule::get_stick_y(boma) > 0.707 && fire_usable {
-                    WorkModule::set_int(boma, 1, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
+                if ControlModule::get_stick_y(boma) > STICK_THRESHOLD && fire_usable {
+                    WorkModule::set_int(boma, DUST_TYPE_FIRE, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
                     fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                } else if ControlModule::get_stick_x(boma) > 0.707 && ice_usable {
-                    WorkModule::set_int(boma, 3, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
+                } else if ControlModule::get_stick_x(boma) > STICK_THRESHOLD && ice_usable {
+                    WorkModule::set_int(boma, DUST_TYPE_ICE, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
                     fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                } else if ControlModule::get_stick_x(boma) < -0.707 && lightning_usable {
-                    WorkModule::set_int(boma, 2, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
+                } else if ControlModule::get_stick_x(boma) < -STICK_THRESHOLD && lightning_usable {
+                    WorkModule::set_int(boma, DUST_TYPE_LIGHTNING, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
                     fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                } else if ControlModule::get_stick_y(boma) < -0.707 {
-                    WorkModule::set_int(boma, 0, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
+                } else if ControlModule::get_stick_y(boma) < -STICK_THRESHOLD {
+                    WorkModule::set_int(boma, DUST_TYPE_NORMAL, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
                     fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
                 }
             }
@@ -208,7 +208,7 @@ unsafe extern "C" fn marth_speciallw_end(fighter: &mut L2CFighterCommon) -> L2CV
 unsafe extern "C" fn marth_game_speciallw(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 6.0);
     macros::FT_MOTION_RATE(agent, 3.0);
-    frame(agent.lua_state_agent, 44.0);
+    frame(agent.lua_state_agent, SPECIAL_LW_MENU_FRAME_END);
     macros::FT_MOTION_RATE(agent, 1.0);
 }
 
@@ -280,29 +280,29 @@ unsafe extern "C" fn marth_speciallw_hit_main(fighter: &mut L2CFighterCommon) ->
     }
     macros::EFFECT(fighter, Hash40::new("marth_entry"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
     let selected_dust = WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-    if selected_dust == 1 { // Fire
-        WorkModule::set_float(boma, 4.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
-		WorkModule::set_float(boma, 0.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
-		WorkModule::set_float(boma, 0.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
+    if selected_dust == DUST_TYPE_NORMAL {
+        WorkModule::set_float(boma, DUST_NONE_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
+		WorkModule::set_float(boma, DUST_NONE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
+		WorkModule::set_float(boma, DUST_NONE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
+        WorkModule::set_float(boma, DUST_PERCENT_AT_SELECTION_NONE, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
+    } else if selected_dust == DUST_TYPE_FIRE {
+        WorkModule::set_float(boma, DUST_FIRE_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
+		WorkModule::set_float(boma, DUST_FIRE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
+		WorkModule::set_float(boma, DUST_FIRE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
         WorkModule::set_float(boma, DamageModule::damage(boma, 0), FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
         WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_FIRE_USABLE);
-    } else if selected_dust == 3 { // Ice
-        WorkModule::set_float(boma, 0.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
-		WorkModule::set_float(boma, 4.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
-		WorkModule::set_float(boma, 4.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
-        WorkModule::set_float(boma, DamageModule::damage(boma, 0), FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
-        WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_ICE_USABLE);
-    } else if selected_dust == 2 { // Lightning
-        WorkModule::set_float(boma, 4.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
-		WorkModule::set_float(boma, 4.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
-		WorkModule::set_float(boma, 0.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
+    } else if selected_dust == DUST_TYPE_LIGHTNING {
+        WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
+		WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
+		WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
         WorkModule::set_float(boma, DamageModule::damage(boma, 0), FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
         WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_LIGHTNING_USABLE);
-    } else if selected_dust == 0 { // Normal
-        WorkModule::set_float(boma, 0.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
-		WorkModule::set_float(boma, 0.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
-		WorkModule::set_float(boma, 0.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
-        WorkModule::set_float(boma, 999.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
+    } else if selected_dust == DUST_TYPE_ICE {
+        WorkModule::set_float(boma, DUST_ICE_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
+		WorkModule::set_float(boma, DUST_ICE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
+		WorkModule::set_float(boma, DUST_ICE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
+        WorkModule::set_float(boma, DamageModule::damage(boma, 0), FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
+        WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_ICE_USABLE);
     }
     
     smashline::original_status(Main, fighter, *FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT)(fighter)

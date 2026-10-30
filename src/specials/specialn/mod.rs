@@ -92,19 +92,19 @@ unsafe extern "C" fn marth_specialn_end(fighter: &mut L2CFighterCommon) -> L2CVa
 		return smashline::original_status(End, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
 	}
 	let selected_dust = WorkModule::get_int(fighter.module_accessor, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-	if selected_dust != 0 {
+	if selected_dust != DUST_TYPE_NORMAL {
 		macros::EFFECT(fighter, Hash40::new("marth_entry"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
 	}
-	WorkModule::set_int(fighter.module_accessor, 0, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-	WorkModule::set_float(fighter.module_accessor, 999.0, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
+	WorkModule::set_int(fighter.module_accessor, DUST_TYPE_NORMAL, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
+	WorkModule::set_float(fighter.module_accessor, DUST_PERCENT_AT_SELECTION_NONE, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
 	0.into()
 }
 
 unsafe extern "C" fn marth_game_specialn(agent: &mut L2CAgentBase) {
 	let selected_dust = WorkModule::get_int(agent.module_accessor, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-	if selected_dust == 0 { // Normal
+	if selected_dust == DUST_TYPE_NORMAL {
 		frame(agent.lua_state_agent, 9.0);
-		for i in 0..7 {
+		for i in 0..SPECIAL_N_NORMAL_HIT_COUNT {
 			if macros::is_excute(agent) {
 				macros::ATTACK(agent, 0, 0, Hash40::new("top"), 0.8, 367, 25, 0, 35, 13.0, 0.0, 12.0, 4.0, Some(0.0), Some(12.0), Some(-4.0), 1.5, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_rush"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_SWORD);
 				macros::EFFECT_FOLLOW(agent, Hash40::new("sys_whirlwind_l"), Hash40::new("top"), 0.0, 0.0, 0.0, 0, 0, 0, 1.3, true);
@@ -116,7 +116,7 @@ unsafe extern "C" fn marth_game_specialn(agent: &mut L2CAgentBase) {
 				AttackModule::clear_all(agent.module_accessor);
 			}
 		}
-	} else if selected_dust == 1 { // Fire
+	} else if selected_dust == DUST_TYPE_FIRE {
 		macros::FT_MOTION_RATE(agent, 8.0);
 		frame(agent.lua_state_agent, 5.0);
 		macros::FT_MOTION_RATE(agent, 1.0);
@@ -129,10 +129,10 @@ unsafe extern "C" fn marth_game_specialn(agent: &mut L2CAgentBase) {
 		frame(agent.lua_state_agent, 12.0);
 		if macros::is_excute(agent) {
 			AttackModule::clear_all(agent.module_accessor);
-			DamageModule::add_damage(agent.module_accessor, 12.0, 0);
+			DamageModule::add_damage(agent.module_accessor, SPECIAL_N_FIRE_SELF_DAMAGE, 0);
 			StatusModule::change_status_request_from_script(agent.module_accessor, FIGHTER_STATUS_KIND_FURAFURA.into(), false.into());
 		}
-	} else if selected_dust == 2 { // Lighting
+	} else if selected_dust == DUST_TYPE_LIGHTNING {
 		frame(agent.lua_state_agent, 9.0);
 		if macros::is_excute(agent) {
 			macros::ATTACK(agent, 0, 0, Hash40::new("top"), 15.0, 361, 77, 0, 70, 13.0, 0.0, 10.2, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_POS, false, 2, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_paralyze"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_NONE);
@@ -144,7 +144,7 @@ unsafe extern "C" fn marth_game_specialn(agent: &mut L2CAgentBase) {
 		if macros::is_excute(agent) {
 			AttackModule::clear_all(agent.module_accessor);
 		}
-	} else { // Ice
+	} else {
 		frame(agent.lua_state_agent, 9.0);
 		if macros::is_excute(agent) {
 			let facing = PostureModule::lr(agent.module_accessor);

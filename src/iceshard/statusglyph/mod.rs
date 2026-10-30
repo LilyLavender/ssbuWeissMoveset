@@ -2,8 +2,8 @@ use super::*;
 
 unsafe extern "C" fn marth_iceshard_glyph_pre(weapon: &mut L2CWeaponCommon) -> L2CValue {
     let mut pos = *PostureModule::pos(weapon.module_accessor);
-    pos.x = pos.x + 24.0 * PostureModule::lr(weapon.module_accessor);
-    pos.y = pos.y + 26.0;
+    pos.x = pos.x + ICESHARD_GLYPH_OFFSET_X * PostureModule::lr(weapon.module_accessor);
+    pos.y = pos.y + ICESHARD_GLYPH_OFFSET_Y;
     PostureModule::set_pos(weapon.module_accessor, &pos);
     StatusModule::init_settings(
         weapon.module_accessor, 

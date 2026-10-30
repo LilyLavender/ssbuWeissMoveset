@@ -35,8 +35,8 @@ unsafe extern "C" fn marth_iceshard_move_main(weapon: &mut L2CWeaponCommon) -> L
 	
 	// Compute x and y components to be added to new speed
 	let c = ((w_pos_x - d_pos_x).powf(2.0) + (w_pos_y - d_pox_y).powf(2.0)).powf(0.5);
-	let speed_x = (d_pos_x - w_pos_x) / c * 4.0;
-	let speed_y = (d_pox_y - w_pos_y) / c * 4.0;
+	let speed_x = (d_pos_x - w_pos_x) / c * ICESHARD_HOMING_SPEED;
+	let speed_y = (d_pox_y - w_pos_y) / c * ICESHARD_HOMING_SPEED;
 
     // Set speed
 	weapon.clear_lua_stack();
@@ -47,7 +47,7 @@ unsafe extern "C" fn marth_iceshard_move_main(weapon: &mut L2CWeaponCommon) -> L
     let rot_x = speed_y.atan2(speed_x).to_degrees();
     PostureModule::set_rot(boma, &Vector3f{ x: rot_x, y: 0.0, z: 0.0 }, 0);
 
-    WorkModule::set_int(boma, 60, WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_INT_LIFE);
+    WorkModule::set_int(boma, ICESHARD_LIFE_FRAMES, WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_INT_LIFE);
 	MotionModule::change_motion(boma, Hash40::new("move"), 0.0, 1.0, false, 0.0, false, false);
 
     weapon.global_table[SUB_STATUS].assign(&L2CValue::Ptr(marth_iceshard_move_substatus as *const () as _));
@@ -117,7 +117,7 @@ unsafe extern "C" fn get_boma_of_closest_player_front_close(actor_id: usize) -> 
         .iter()
         .filter(|d| {
             d.distance >= 0.0 // Not actor
-            && d.distance <= 100.0 // Close to actor
+            && d.distance <= ICESHARD_TARGET_SEARCH_RANGE // Close to actor
             && ((facing == 1.0 && d.x_pos > actor_x) || (facing == -1.0 && d.x_pos < actor_x)) // In front of actor
         })
         .min_by(|a, b| a.distance.partial_cmp(&b.distance).unwrap())

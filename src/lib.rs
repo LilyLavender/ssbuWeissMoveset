@@ -21,6 +21,7 @@ use {
     smashline::{*, Priority::*}
 };
 use table_const::*;
+pub use variables::*;
 
 // Weiss flags
 pub const FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_FIRE_USABLE : i32 = 0x200000E2;
@@ -88,30 +89,30 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
 	
 	param_config::disable_kirby_copy(*FIGHTER_KIND_MARTH, marked_slots.clone());
 	param_config::disable_villager_pocket(*FIGHTER_KIND_MARTH, marked_slots.clone(), unsafe { WEAPON_KIND_MARTH_ICESHARD });
-	param_config::update_int_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("attack_combo_max"), 0, 3));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("combo_attack_12_end"), 0, 36.0));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("combo_attack_13_end"), 0, 36.0));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("walk_accel_mul"), 0, 0.11));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("walk_speed_max"), 0, 1.12));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("ground_brake"), 0, 0.13));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("run_accel_mul"), 0, 0.11));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("run_accel_add"), 0, 0.04));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("run_speed_max"), 0, 2.06));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("dash_speed"), 0, 2.48));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_accel_x_mul"), 0, 0.04));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_speed_x_stable"), 0, 1.134));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_brake_x"), 0, 0.009));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_accel_y"), 0, 0.092));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_speed_y_stable"), 0, 1.65));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_brake_y"), 0, 0.009));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("dive_speed_y"), 0, 2.64));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_initial_y"), 0, 19.58));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_y"), 0, 35.6));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("mini_jump_y"), 0, 17.18));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_aerial_y"), 0, 35.6));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_speed_x_max"), 0, 1.3));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_aerial_speed_x_mul"), 0, 0.9));
-	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("weight"), 0, 86.0));
+	param_config::update_int_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("attack_combo_max"), 0, PARAM_ATTACK_COMBO_MAX));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("combo_attack_12_end"), 0, PARAM_COMBO_ATTACK_12_END));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("combo_attack_13_end"), 0, PARAM_COMBO_ATTACK_13_END));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("walk_accel_mul"), 0, PARAM_WALK_ACCEL_MUL));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("walk_speed_max"), 0, PARAM_WALK_SPEED_MAX));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("ground_brake"), 0, PARAM_GROUND_BRAKE));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("run_accel_mul"), 0, PARAM_RUN_ACCEL_MUL));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("run_accel_add"), 0, PARAM_RUN_ACCEL_ADD));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("run_speed_max"), 0, PARAM_RUN_SPEED_MAX));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("dash_speed"), 0, PARAM_DASH_SPEED));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_accel_x_mul"), 0, PARAM_AIR_ACCEL_X_MUL));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_speed_x_stable"), 0, PARAM_AIR_SPEED_X_STABLE));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_brake_x"), 0, PARAM_AIR_BRAKE_X));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_accel_y"), 0, PARAM_AIR_ACCEL_Y));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_speed_y_stable"), 0, PARAM_AIR_SPEED_Y_STABLE));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("air_brake_y"), 0, PARAM_AIR_BRAKE_Y));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("dive_speed_y"), 0, PARAM_DIVE_SPEED_Y));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_initial_y"), 0, PARAM_JUMP_INITIAL_Y));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_y"), 0, PARAM_JUMP_Y));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("mini_jump_y"), 0, PARAM_MINI_JUMP_Y));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_aerial_y"), 0, PARAM_JUMP_AERIAL_Y));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_speed_x_max"), 0, PARAM_JUMP_SPEED_X_MAX));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_aerial_speed_x_mul"), 0, PARAM_JUMP_AERIAL_SPEED_X_MUL));
+	param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("weight"), 0, PARAM_WEIGHT));
 
     if lowest_color == -1 {
         return;
@@ -329,6 +330,7 @@ mod specials;
 mod throws;
 mod iceshard;
 mod helper;
+mod variables;
 
 #[skyline::main(name = "weiss_moveset")]
 pub fn main() {

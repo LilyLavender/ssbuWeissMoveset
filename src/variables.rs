@@ -1,0 +1,102 @@
+use super::*;
+
+// Global
+pub const STICK_THRESHOLD: f32 = 0.707;     // sin & cos component of 45°
+
+// Dust consts
+pub const DUST_TYPE_NORMAL: i32 = 0;
+pub const DUST_TYPE_FIRE: i32 = 1;
+pub const DUST_TYPE_LIGHTNING: i32 = 2;
+pub const DUST_TYPE_ICE: i32 = 3;
+pub const DUST_REMOVE_DAMAGE_TAKEN: f32 = 30.0;
+pub const DUST_PERCENT_AT_SELECTION_NONE: f32 = 999.0;
+
+// Dust glow colors
+pub const DUST_NONE_COLOR_R: f32 = 0.0;
+pub const DUST_NONE_COLOR_G: f32 = 0.0;
+pub const DUST_NONE_COLOR_B: f32 = 0.0;
+pub const DUST_FIRE_COLOR_R: f32 = 4.0;
+pub const DUST_FIRE_COLOR_G: f32 = 0.0;
+pub const DUST_FIRE_COLOR_B: f32 = 0.0;
+pub const DUST_LIGHTNING_COLOR_R: f32 = 4.0;
+pub const DUST_LIGHTNING_COLOR_G: f32 = 4.0;
+pub const DUST_LIGHTNING_COLOR_B: f32 = 0.0;
+pub const DUST_ICE_COLOR_R: f32 = 0.0;
+pub const DUST_ICE_COLOR_G: f32 = 4.0;
+pub const DUST_ICE_COLOR_B: f32 = 4.0;
+
+// Dust mode modifiers
+pub const DUST_FIRE_ATTACK_POWER_MUL: f32 = 1.1;            // Fire: Damage dealt mul
+pub const DUST_FIRE_ATTACK_REACTION_MUL: f32 = 1.1;         // Fire: Knockback dealt mul
+pub const DUST_FIRE_DAMAGE_TAKEN_MUL: f32 = 1.3;            // Fire: Damage taken mul
+pub const DUST_FIRE_DAMAGE_REACTION_MUL: f32 = 1.5;         // Fire: Knockback taken mul
+pub const DUST_ICE_MOTION_SPEED_MUL: f32 = 0.9;             // Ice: Speed mul
+pub const DUST_ICE_AIR_SPEED_STABLE: f32 = 1.0;             // Ice: Air speed
+pub const DUST_ICE_ATTACK_POWER_MUL: f32 = 0.8;             // Ice: Damage dealt mul
+pub const DUST_ICE_ATTACK_REACTION_MUL: f32 = 0.8;          // Ice: Knockback dealt mul
+pub const DUST_ICE_DAMAGE_TAKEN_MUL: f32 = 0.7;             // Ice: Damage taken mul
+pub const DUST_ICE_DAMAGE_REACTION_MUL: f32 = 0.7;          // Ice: Knockback taken mul
+pub const DUST_LIGHTNING_MOTION_SPEED_MUL: f32 = 1.4;       // Lightning: Speed mul
+pub const DUST_LIGHTNING_AIR_SPEED_STABLE: f32 = 1.4;       // Lightning: Air speed
+pub const DUST_LIGHTNING_AIR_SPEED_LIMIT: f32 = 3.2;        // Lightning: Max air speed
+pub const DUST_LIGHTNING_ATTACK_POWER_MUL: f32 = 0.8;       // Lightning: Damage dealt mul
+pub const DUST_LIGHTNING_ATTACK_REACTION_MUL: f32 = 0.8;    // Lightning: Knockback dealt mul
+pub const DUST_LIGHTNING_DAMAGE_TAKEN_MUL: f32 = 1.0;       // Lightning: Damage taken mul
+pub const DUST_LIGHTNING_DAMAGE_REACTION_MUL: f32 = 1.0;    // Lightning: Knockback taken mul
+
+// Weiss
+pub const FRAME_DUST_GLOW_REFRESH_COUNT_1: i32 = 5;                 // 
+pub const FRAME_DUST_GLOW_REFRESH_COUNT_2: i32 = 10;                // 
+pub const FRAME_DUST_GLOW_RESET_COUNT: i32 = 20;                    // 
+pub const ATTACK_S4_LIGHTNING_HIT_COUNT: i32 = 8;                   // Number of lightning hitboxes
+pub const ATTACK_S4_LIGHTNING_START_Z: f32 = 10.0;                  // Offset lightning starts from
+pub const ATTACK_S4_LIGHTNING_STEP_Z: f32 = 8.0;                    // Lightning count
+pub const ATTACK_S4_LIGHTNING_STEP_Y_PER_STICK: f32 = 6.0;          // Mul for stick y for new lightnings
+pub const ATTACK_HI4_ICE_POS_Z_START: f32 = 50.0;                   // Uncharged Z distance of ices
+pub const ATTACK_HI4_ICE_SIZE_START: f32 = 1.2;                     // Uncharged ice effect scale
+pub const ATTACK_HI4_ICE_POS_Y_MULT_START: f32 = 0.5;               // Uncharged multiplier for how far the hitboxes rise each frame
+pub const ATTACK_HI4_ICE_HITBOX_SIZE_MULT_START: f32 = 0.8;         // Uncharged multiplier for the hitbox size
+pub const ATTACK_HI4_CHARGE_FRAMES: i32 = 59;                       // Number of frames up smash can be charged for
+pub const ATTACK_HI4_CHARGE_POS_Z_STEP: f32 = 0.5;                  // Z distance the ices move inward per frame
+pub const ATTACK_HI4_CHARGE_SIZE_STEP: f32 = 0.01;                  // Effect scale gained per frame
+pub const ATTACK_HI4_CHARGE_POS_Y_MULT_STEP: f32 = 1.0 / 120.0;     // Y rise multiplier gained per frame
+pub const ATTACK_HI4_CHARGE_HITBOX_SIZE_MULT_STEP: f32 = 0.02;      // Hitbox size multiplier gained per frame
+pub const SPECIAL_N_NORMAL_HIT_COUNT: i32 = 7;                      // Number of rapid hits with no dust
+pub const SPECIAL_N_FIRE_SELF_DAMAGE: f32 = 12.0;                   // Self-damage from explosion
+pub const SPECIAL_LW_MENU_FRAME_START: f32 = 10.0;                  // First frame the dust selection menu accepts input
+pub const SPECIAL_LW_MENU_FRAME_END: f32 = 44.0;                    // Last frame the dust selection menu accepts input
+pub const SPECIAL_LW_AIR_FALL_MIN_FRAME: f32 = 2.0;                 // Leaving the ground after this status frame drops into FALL
+pub const SPECIAL_LW_GLYPH_TELEPORT_DROP: f32 = 10.0;               // Units below the glyph to teleport to
+
+// Iceshard
+pub const ICESHARD_GLYPH_OFFSET_X: f32 = 24.0;          // Glyph spawn distance offset x
+pub const ICESHARD_GLYPH_OFFSET_Y: f32 = 26.0;          // Glyph spawn distance offset y
+pub const ICESHARD_HOMING_SPEED: f32 = 4.0;             // Iceshard movement speed
+pub const ICESHARD_LIFE_FRAMES: i32 = 60;               // Life
+pub const ICESHARD_TARGET_SEARCH_RANGE: f32 = 100.0;    // Max distance for targetting
+
+// Params
+pub const PARAM_ATTACK_COMBO_MAX: i32 = 3;
+pub const PARAM_COMBO_ATTACK_12_END: f32 = 36.0;
+pub const PARAM_COMBO_ATTACK_13_END: f32 = 36.0;
+pub const PARAM_WALK_ACCEL_MUL: f32 = 0.11;
+pub const PARAM_WALK_SPEED_MAX: f32 = 1.12;
+pub const PARAM_GROUND_BRAKE: f32 = 0.13;
+pub const PARAM_RUN_ACCEL_MUL: f32 = 0.11;
+pub const PARAM_RUN_ACCEL_ADD: f32 = 0.04;
+pub const PARAM_RUN_SPEED_MAX: f32 = 2.06;
+pub const PARAM_DASH_SPEED: f32 = 2.48;
+pub const PARAM_AIR_ACCEL_X_MUL: f32 = 0.04;
+pub const PARAM_AIR_SPEED_X_STABLE: f32 = 1.134;
+pub const PARAM_AIR_BRAKE_X: f32 = 0.009;
+pub const PARAM_AIR_ACCEL_Y: f32 = 0.092;
+pub const PARAM_AIR_SPEED_Y_STABLE: f32 = 1.65;
+pub const PARAM_AIR_BRAKE_Y: f32 = 0.009;
+pub const PARAM_DIVE_SPEED_Y: f32 = 2.64;
+pub const PARAM_JUMP_INITIAL_Y: f32 = 19.58;
+pub const PARAM_JUMP_Y: f32 = 35.6;
+pub const PARAM_MINI_JUMP_Y: f32 = 17.18;
+pub const PARAM_JUMP_AERIAL_Y: f32 = 35.6;
+pub const PARAM_JUMP_SPEED_X_MAX: f32 = 1.3;
+pub const PARAM_JUMP_AERIAL_SPEED_X_MUL: f32 = 0.9;
+pub const PARAM_WEIGHT: f32 = 86.0;
