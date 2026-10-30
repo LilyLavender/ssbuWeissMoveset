@@ -210,13 +210,14 @@ unsafe extern "C" fn marth_sound_attacklw4(agent: &mut L2CAgentBase) {
 
 pub fn install() {
     Agent::new("marth")
-        .game_acmd("game_attacks4_weiss", marth_game_attacks4, Default)
-        .game_acmd("game_attackhi4_weiss", marth_game_attackhi4, Default)
-        .game_acmd("game_attackhi4charge_weiss", marth_game_attackhi4charge, Default)
-        .sound_acmd("sound_attackhi4_weiss", marth_sound_attackhi4, Default)
-        .game_acmd("game_attacklw4_weiss", marth_game_attacklw4, Default)
-        .effect_acmd("effect_attacklw4_weiss", marth_effect_attacklw4, Default)
-        .effect_acmd("effect_attacklw4charge_weiss", marth_effect_attacklw4charge, Default)
-        .sound_acmd("sound_attacklw4_weiss", marth_sound_attacklw4, Default)
+        .set_costume(marked_costumes())
+        .game_acmd("game_attacks4", marth_game_attacks4, Default)
+        .game_acmd("game_attackhi4", marth_game_attackhi4, Default)
+        .game_acmd("game_attackhi4charge", marth_game_attackhi4charge, Default)
+        .sound_acmd("sound_attackhi4", marth_sound_attackhi4, Default)
+        .game_acmd("game_attacklw4", marth_game_attacklw4, Default)
+        .effect_acmd("effect_attacklw4", marth_effect_attacklw4, Default)
+        .effect_acmd("effect_attacklw4charge", marth_effect_attacklw4charge, Default)
+        .sound_acmd("sound_attacklw4", marth_sound_attacklw4, Default)
         .install();
 }

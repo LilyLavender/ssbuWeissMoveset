@@ -1,9 +1,6 @@
 use super::*;
 
 unsafe extern "C" fn marth_speciallw_main(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_weiss(fighter.module_accessor) {
-        return smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
-    }
     let boma = fighter.module_accessor;
     if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_AIR {
         KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_AIR_STOP);
@@ -163,9 +160,6 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
 }
 
 unsafe extern "C" fn marth_speciallw_pre(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_weiss(fighter.module_accessor) {
-        return smashline::original_status(Pre, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
-    }
     StatusModule::init_settings(
         fighter.module_accessor, 
         smash::app::SituationKind(*SITUATION_KIND_NONE),  
@@ -194,9 +188,6 @@ unsafe extern "C" fn marth_speciallw_pre(fighter: &mut L2CFighterCommon) -> L2CV
 }
 
 unsafe extern "C" fn marth_speciallw_end(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_weiss(fighter.module_accessor) {
-        return smashline::original_status(End, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
-    }
     let boma = fighter.module_accessor;
     GroundModule::set_passable_check(boma, true);
     GroundModule::set_collidable(boma, true);
@@ -265,9 +256,6 @@ unsafe extern "C" fn marth_effect_specialairlw(_agent: &mut L2CAgentBase) {
 }
 
 unsafe extern "C" fn marth_speciallw_hit_main(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_weiss(fighter.module_accessor) {
-        return smashline::original_status(Main, fighter, *FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT)(fighter);
-    }
     let boma = fighter.module_accessor;
     if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_AIR {
         KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_AIR_STOP);
@@ -324,15 +312,16 @@ unsafe extern "C" fn marth_sound_specialairlw(agent: &mut L2CAgentBase) {
 
 pub fn install() {
     Agent::new("marth")
+        .set_costume(marked_costumes())
         .status(Main, *FIGHTER_STATUS_KIND_SPECIAL_LW, marth_speciallw_main)
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_LW, marth_speciallw_pre)
         .status(End, *FIGHTER_STATUS_KIND_SPECIAL_LW, marth_speciallw_end)
-        .game_acmd("game_speciallw_weiss", marth_game_speciallw, Default)
-        .game_acmd("game_speciallwhit_weiss", marth_game_speciallwhit, Default)
-        .game_acmd("game_specialairlw_weiss", marth_game_specialairlw, Default)
-        .effect_acmd("effect_specialairlw_weiss", marth_effect_specialairlw, Default)
+        .game_acmd("game_speciallw", marth_game_speciallw, Default)
+        .game_acmd("game_speciallwhit", marth_game_speciallwhit, Default)
+        .game_acmd("game_specialairlw", marth_game_specialairlw, Default)
+        .effect_acmd("effect_specialairlw", marth_effect_specialairlw, Default)
         .status(Main, *FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT, marth_speciallw_hit_main)
-        .sound_acmd("sound_speciallw_weiss", marth_sound_speciallw, Default)
-        .sound_acmd("sound_specialairlw_weiss", marth_sound_specialairlw, Default)
+        .sound_acmd("sound_speciallw", marth_sound_speciallw, Default)
+        .sound_acmd("sound_specialairlw", marth_sound_specialairlw, Default)
         .install();
 }

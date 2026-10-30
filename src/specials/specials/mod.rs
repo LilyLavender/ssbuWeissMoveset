@@ -13,7 +13,8 @@ unsafe extern "C" fn marth_game_specials1(agent: &mut L2CAgentBase) {
 
 pub fn install() {
     Agent::new("marth")
-        .game_acmd("game_specials1_weiss", marth_game_specials1, Default)
-        .game_acmd("game_specialairs1_weiss", marth_game_specials1, Default)
+        .set_costume(marked_costumes())
+        .game_acmd("game_specials1", marth_game_specials1, Default)
+        .game_acmd("game_specialairs1", marth_game_specials1, Default)
         .install();
 }

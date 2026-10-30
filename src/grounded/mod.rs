@@ -30,6 +30,8 @@ unsafe extern "C" fn marth_sound_attack11(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn marth_expression_attack11(_agent: &mut L2CAgentBase) {}
+
 unsafe extern "C" fn marth_game_attack12(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 12.0);
     if macros::is_excute(agent) {
@@ -79,6 +81,8 @@ unsafe extern "C" fn marth_sound_attack12(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn marth_expression_attack12(_agent: &mut L2CAgentBase) {}
+
 unsafe extern "C" fn marth_game_attack13(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 8.0);
     if macros::is_excute(agent) {
@@ -104,6 +108,8 @@ unsafe extern "C" fn marth_sound_attack13(agent: &mut L2CAgentBase) {
         macros::PLAY_SE(agent, Hash40::new("se_marth_attackl_l01"));
     }
 }
+
+unsafe extern "C" fn marth_expression_attack13(_agent: &mut L2CAgentBase) {}
 
 unsafe extern "C" fn marth_game_attacks3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
@@ -225,20 +231,24 @@ unsafe extern "C" fn marth_effect_attacklw3(agent: &mut L2CAgentBase) {
 
 pub fn install() {
     Agent::new("marth")
-        .game_acmd("game_attack11_weiss", marth_game_attack11, Default)
-        .effect_acmd("effect_attack11_weiss", marth_effect_attack11, Default)
-        .sound_acmd("sound_attack11_weiss", marth_sound_attack11, Default)
-        .game_acmd("game_attack12_weiss", marth_game_attack12, Default)
-        .effect_acmd("effect_attack12_weiss", marth_effect_attack12, Default)
-        .sound_acmd("sound_attack12_weiss", marth_sound_attack12, Default)
-        .game_acmd("game_attack13_weiss", marth_game_attack13, Default)
-        .effect_acmd("effect_attack13_weiss", marth_effect_attack13, Default)
-        .sound_acmd("sound_attack13_weiss", marth_sound_attack13, Default)
-        .game_acmd("game_attacks3_weiss", marth_game_attacks3, Default)
-        .effect_acmd("effect_attacks3_weiss", marth_effect_attacks3, Default)
-        .game_acmd("game_attackhi3_weiss", marth_game_attackhi3, Default)
-        .game_acmd("game_attackdash_weiss", marth_game_attackdash, Default)
-        .game_acmd("game_attacklw3_weiss", marth_game_attacklw3, Default)
-        .effect_acmd("effect_attacklw3_weiss", marth_effect_attacklw3, Default)
+        .set_costume(marked_costumes())
+        .game_acmd("game_attack11", marth_game_attack11, Default)
+        .effect_acmd("effect_attack11", marth_effect_attack11, Default)
+        .sound_acmd("sound_attack11", marth_sound_attack11, Default)
+        .expression_acmd("expression_attack11", marth_expression_attack11, Default)
+        .game_acmd("game_attack12", marth_game_attack12, Default)
+        .effect_acmd("effect_attack12", marth_effect_attack12, Default)
+        .sound_acmd("sound_attack12", marth_sound_attack12, Default)
+        .expression_acmd("expression_attack12", marth_expression_attack12, Default)
+        .game_acmd("game_attack13", marth_game_attack13, Default)
+        .effect_acmd("effect_attack13", marth_effect_attack13, Default)
+        .sound_acmd("sound_attack13", marth_sound_attack13, Default)
+        .expression_acmd("expression_attack13", marth_expression_attack13, Default)
+        .game_acmd("game_attacks3", marth_game_attacks3, Default)
+        .effect_acmd("effect_attacks3", marth_effect_attacks3, Default)
+        .game_acmd("game_attackhi3", marth_game_attackhi3, Default)
+        .game_acmd("game_attackdash", marth_game_attackdash, Default)
+        .game_acmd("game_attacklw3", marth_game_attacklw3, Default)
+        .effect_acmd("effect_attacklw3", marth_effect_attacklw3, Default)
         .install();
 }

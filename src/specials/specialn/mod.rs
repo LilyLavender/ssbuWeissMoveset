@@ -1,9 +1,6 @@
 use super::*;
 
 unsafe extern "C" fn marth_specialn_main(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_weiss(fighter.module_accessor) {
-        return smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
     PostureModule::set_stick_lr(fighter.module_accessor, 0.0);
     PostureModule::update_rot_y_lr(fighter.module_accessor);
     fighter.sub_shift_status_main(L2CValue::Ptr(marth_specialn_main_loop as *const () as _))
@@ -56,9 +53,6 @@ unsafe extern "C" fn marth_specialn_main_loop(fighter: &mut L2CFighterCommon) ->
 }
 
 unsafe extern "C" fn marth_specialn_pre(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_weiss(fighter.module_accessor) {
-        return smashline::original_status(Pre, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
     fighter.sub_status_pre_SpecialNCommon();
     StatusModule::init_settings(
         fighter.module_accessor, 
@@ -88,9 +82,6 @@ unsafe extern "C" fn marth_specialn_pre(fighter: &mut L2CFighterCommon) -> L2CVa
 }
 
 unsafe extern "C" fn marth_specialn_end(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_weiss(fighter.module_accessor) {
-        return smashline::original_status(End, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
     let selected_dust = WorkModule::get_int(fighter.module_accessor, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
     if selected_dust != DUST_TYPE_NORMAL {
         macros::EFFECT(fighter, Hash40::new("marth_entry"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
@@ -161,12 +152,25 @@ unsafe extern "C" fn marth_game_specialn(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn marth_effect_specialn(_agent: &mut L2CAgentBase) {}
+
+unsafe extern "C" fn marth_sound_specialn(_agent: &mut L2CAgentBase) {}
+
+unsafe extern "C" fn marth_expression_specialn(_agent: &mut L2CAgentBase) {}
+
 pub fn install() {
     Agent::new("marth")
+        .set_costume(marked_costumes())
         .status(Main, *FIGHTER_STATUS_KIND_SPECIAL_N, marth_specialn_main)
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_N, marth_specialn_pre)
         .status(End, *FIGHTER_STATUS_KIND_SPECIAL_N, marth_specialn_end)
-        .game_acmd("game_specialn_weiss", marth_game_specialn, Default)
-        .game_acmd("game_specialairn_weiss", marth_game_specialn, Default)
+        .game_acmd("game_specialn", marth_game_specialn, Default)
+        .game_acmd("game_specialairn", marth_game_specialn, Default)
+        .effect_acmd("effect_specialn", marth_effect_specialn, Default)
+        .effect_acmd("effect_specialairn", marth_effect_specialn, Default)
+        .sound_acmd("sound_specialn", marth_sound_specialn, Default)
+        .sound_acmd("sound_specialairn", marth_sound_specialn, Default)
+        .expression_acmd("expression_specialn", marth_expression_specialn, Default)
+        .expression_acmd("expression_specialairn", marth_expression_specialn, Default)
         .install();
 }

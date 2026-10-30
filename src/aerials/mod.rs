@@ -129,10 +129,11 @@ unsafe extern "C" fn marth_game_attackairhi(agent: &mut L2CAgentBase) {
 
 pub fn install() {
     Agent::new("marth")
-        .game_acmd("game_attackairn_weiss", marth_game_attackairn, Default)
-        .game_acmd("game_attackairf_weiss", marth_game_attackairf, Default)
-        .effect_acmd("effect_attackairf_weiss", marth_effect_attackairf, Default)
-        .game_acmd("game_attackairb_weiss", marth_game_attackairb, Default)
-        .game_acmd("game_attackairhi_weiss", marth_game_attackairhi, Default)
+        .set_costume(marked_costumes())
+        .game_acmd("game_attackairn", marth_game_attackairn, Default)
+        .game_acmd("game_attackairf", marth_game_attackairf, Default)
+        .effect_acmd("effect_attackairf", marth_effect_attackairf, Default)
+        .game_acmd("game_attackairb", marth_game_attackairb, Default)
+        .game_acmd("game_attackairhi", marth_game_attackairhi, Default)
         .install();
 }
