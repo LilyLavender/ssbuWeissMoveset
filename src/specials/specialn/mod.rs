@@ -135,6 +135,11 @@ unsafe extern "C" fn marth_game_specialn(agent: &mut L2CAgentBase) {
         if macros::is_excute(agent) {
             AttackModule::clear_all(agent.module_accessor);
         }
+        frame(agent.lua_state_agent, 27.0);
+        if macros::is_excute(agent) {
+            macros::EFFECT_OFF_KIND(agent, Hash40::new("weiss_lightning"), false, true);
+            macros::EFFECT_OFF_KIND(agent, Hash40::new("weiss_lightning2"), false, true);
+        }
     } else {
         frame(agent.lua_state_agent, 9.0);
         if macros::is_excute(agent) {

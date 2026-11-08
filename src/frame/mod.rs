@@ -4,45 +4,17 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
     let boma = smash::app::sv_system::battle_object_module_accessor(fighter.lua_state_agent);
 
     // Mode switching
-    let kinetic_motion = std::mem::transmute::<u64, &mut smash::app::FighterKineticEnergyMotion>(KineticModule::get_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_MOTION));
     let selected_dust = WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-    if selected_dust == DUST_TYPE_NORMAL {
-        WorkModule::set_float(boma, DUST_NONE_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
-        WorkModule::set_float(boma, DUST_NONE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
-        WorkModule::set_float(boma, DUST_NONE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
-        AttackModule::set_power_up(boma, 1.0);
-        AttackModule::set_reaction_mul(boma, 1.0);
-        DamageModule::set_damage_mul(boma, 1.0);
-        DamageModule::set_reaction_mul(boma, 1.0);
-    } else if selected_dust == DUST_TYPE_FIRE {
-        WorkModule::set_float(boma, DUST_FIRE_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
-        WorkModule::set_float(boma, DUST_FIRE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
-        WorkModule::set_float(boma, DUST_FIRE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
-        AttackModule::set_power_up(boma, DUST_FIRE_ATTACK_POWER_MUL);
-        AttackModule::set_reaction_mul(boma, DUST_FIRE_ATTACK_REACTION_MUL);
-        DamageModule::set_damage_mul(boma, DUST_FIRE_DAMAGE_TAKEN_MUL);
-        DamageModule::set_reaction_mul(boma, DUST_FIRE_DAMAGE_REACTION_MUL);
-    } else if selected_dust == DUST_TYPE_LIGHTNING {
-        WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
-        WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
-        WorkModule::set_float(boma, DUST_LIGHTNING_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
-        smash::app::lua_bind::FighterKineticEnergyMotion::set_speed_mul(kinetic_motion, DUST_LIGHTNING_MOTION_SPEED_MUL);
-        sv_kinetic_energy!(set_limit_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, DUST_LIGHTNING_AIR_SPEED_LIMIT);
-        sv_kinetic_energy!(set_stable_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, DUST_LIGHTNING_AIR_SPEED_STABLE);
-        AttackModule::set_power_up(boma, DUST_LIGHTNING_ATTACK_POWER_MUL);
-        AttackModule::set_reaction_mul(boma, DUST_LIGHTNING_ATTACK_REACTION_MUL);
-        DamageModule::set_damage_mul(boma, DUST_LIGHTNING_DAMAGE_TAKEN_MUL);
-        DamageModule::set_reaction_mul(boma, DUST_LIGHTNING_DAMAGE_REACTION_MUL);
-    } else if selected_dust == DUST_TYPE_ICE {
-        WorkModule::set_float(boma, DUST_ICE_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
-        WorkModule::set_float(boma, DUST_ICE_COLOR_G, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
-        WorkModule::set_float(boma, DUST_ICE_COLOR_B, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
-        smash::app::lua_bind::FighterKineticEnergyMotion::set_speed_mul(kinetic_motion, DUST_ICE_MOTION_SPEED_MUL);
-        sv_kinetic_energy!(set_stable_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, DUST_ICE_AIR_SPEED_STABLE);
-        AttackModule::set_power_up(boma, DUST_ICE_ATTACK_POWER_MUL);
-        AttackModule::set_reaction_mul(boma, DUST_ICE_ATTACK_REACTION_MUL);
-        DamageModule::set_damage_mul(boma, DUST_ICE_DAMAGE_TAKEN_MUL);
-        DamageModule::set_reaction_mul(boma, DUST_ICE_DAMAGE_REACTION_MUL);
+    let applied_dust = WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_APPLIED_DUST_TYPE);
+    if selected_dust != applied_dust {
+        apply_dust(boma, selected_dust);
+        if has_kinetics(applied_dust) && !has_kinetics(selected_dust) {
+            reset_kinetics(fighter);
+        }
+        WorkModule::set_int(boma, selected_dust, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_APPLIED_DUST_TYPE);
+    }
+    if has_kinetics(selected_dust) {
+        apply_kinetics(fighter, selected_dust);
     }
 
     // Remove dust when enough damage has been taken
@@ -78,6 +50,55 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
         macros::LAST_EFFECT_SET_COLOR(fighter, r, g, b);
         WorkModule::set_int(fighter.module_accessor, 0, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_EFFECT_COUNT);
     }
+}
+
+// Set color & modifiers
+unsafe fn apply_dust(boma: *mut BattleObjectModuleAccessor, dust: i32) {
+    let (r, g, b, attack_power, attack_reaction, damage_taken, damage_reaction) = if dust == DUST_TYPE_FIRE {
+        (DUST_FIRE_COLOR_R, DUST_FIRE_COLOR_G, DUST_FIRE_COLOR_B, DUST_FIRE_ATTACK_POWER_MUL, DUST_FIRE_ATTACK_REACTION_MUL, DUST_FIRE_DAMAGE_TAKEN_MUL, DUST_FIRE_DAMAGE_REACTION_MUL)
+    } else if dust == DUST_TYPE_LIGHTNING {
+        (DUST_LIGHTNING_COLOR_R, DUST_LIGHTNING_COLOR_G, DUST_LIGHTNING_COLOR_B, DUST_LIGHTNING_ATTACK_POWER_MUL, DUST_LIGHTNING_ATTACK_REACTION_MUL, DUST_LIGHTNING_DAMAGE_TAKEN_MUL, DUST_LIGHTNING_DAMAGE_REACTION_MUL)
+    } else if dust == DUST_TYPE_ICE {
+        (DUST_ICE_COLOR_R, DUST_ICE_COLOR_G, DUST_ICE_COLOR_B, DUST_ICE_ATTACK_POWER_MUL, DUST_ICE_ATTACK_REACTION_MUL, DUST_ICE_DAMAGE_TAKEN_MUL, DUST_ICE_DAMAGE_REACTION_MUL)
+    } else {
+        (DUST_NONE_COLOR_R, DUST_NONE_COLOR_G, DUST_NONE_COLOR_B, 1.0, 1.0, 1.0, 1.0)
+    };
+    WorkModule::set_float(boma, r, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);
+    WorkModule::set_float(boma, g, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_G);
+    WorkModule::set_float(boma, b, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_B);
+    AttackModule::set_power_up(boma, attack_power);
+    AttackModule::set_reaction_mul(boma, attack_reaction);
+    DamageModule::set_damage_mul(boma, damage_taken);
+    DamageModule::set_reaction_mul(boma, damage_reaction);
+}
+
+// If a dust changes kinetics, ie is lightning or ice
+fn has_kinetics(dust: i32) -> bool {
+    dust == DUST_TYPE_LIGHTNING || dust == DUST_TYPE_ICE
+}
+
+// Applies kinetics from dust modes
+unsafe fn apply_kinetics(fighter: &mut L2CFighterCommon, dust: i32) {
+    let boma = fighter.module_accessor;
+    let kinetic_motion = std::mem::transmute::<u64, &mut smash::app::FighterKineticEnergyMotion>(KineticModule::get_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_MOTION));
+    if dust == DUST_TYPE_LIGHTNING {
+        smash::app::lua_bind::FighterKineticEnergyMotion::set_speed_mul(kinetic_motion, DUST_LIGHTNING_MOTION_SPEED_MUL);
+        sv_kinetic_energy!(set_limit_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, DUST_LIGHTNING_AIR_SPEED_LIMIT);
+        sv_kinetic_energy!(set_stable_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, DUST_LIGHTNING_AIR_SPEED_STABLE);
+    } else if dust == DUST_TYPE_ICE {
+        smash::app::lua_bind::FighterKineticEnergyMotion::set_speed_mul(kinetic_motion, DUST_ICE_MOTION_SPEED_MUL);
+        sv_kinetic_energy!(set_stable_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, DUST_ICE_AIR_SPEED_STABLE);
+    }
+}
+
+// Resets all kinetics from dust modes
+unsafe fn reset_kinetics(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.module_accessor;
+    let kinetic_motion = std::mem::transmute::<u64, &mut smash::app::FighterKineticEnergyMotion>(KineticModule::get_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_MOTION));
+    let air_speed_x_stable = WorkModule::get_param_float(boma, hash40("air_speed_x_stable"), 0);
+    smash::app::lua_bind::FighterKineticEnergyMotion::set_speed_mul(kinetic_motion, 1.0);
+    sv_kinetic_energy!(set_limit_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, air_speed_x_stable);
+    sv_kinetic_energy!(set_stable_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, air_speed_x_stable);
 }
 
 pub fn install() {

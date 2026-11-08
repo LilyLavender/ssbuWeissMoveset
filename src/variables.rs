@@ -99,4 +99,4 @@ pub const PARAM_MINI_JUMP_Y: f32 = 17.18;
 pub const PARAM_JUMP_AERIAL_Y: f32 = 35.6;
 pub const PARAM_JUMP_SPEED_X_MAX: f32 = 1.3;
 pub const PARAM_JUMP_AERIAL_SPEED_X_MUL: f32 = 0.9;
-pub const PARAM_WEIGHT: f32 = 86.0;
+pub const PARAM_WEIGHT: f32 = 89.0;

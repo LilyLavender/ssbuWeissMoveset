@@ -98,10 +98,12 @@ unsafe extern "C" fn get_boma_of_closest_player_front_close(actor_id: usize) -> 
     let facing = PostureModule::lr(actor_boma);
 
     // Calculate distances
-    for (i, curr) in bomas.iter_mut().enumerate() {
-        if i == actor_id
-        || (utility::get_category(&mut *actor_boma) == *BATTLE_OBJECT_CATEGORY_WEAPON // Ignore actor's owner
-        && i == WorkModule::get_int(actor_boma, *WEAPON_INSTANCE_WORK_ID_INT_LINK_OWNER) as usize) { 
+    let actor_is_weapon = utility::get_category(&mut *actor_boma) == *BATTLE_OBJECT_CATEGORY_WEAPON;
+    let owner_id = if actor_is_weapon { WorkModule::get_int(actor_boma, *WEAPON_INSTANCE_WORK_ID_INT_LINK_OWNER) as u32 } else { 0 };
+    for curr in bomas.iter_mut() {
+        let id = (*curr.boma).battle_object_id;
+        if id == actor_id as u32
+        || (actor_is_weapon && id == owner_id) {
             curr.distance = -1.0;
             continue;
         }
