@@ -93,7 +93,7 @@ unsafe extern "C" fn marth_escape_air_main_loop(fighter: &mut L2CFighterCommon) 
 
     // Apply speed and rotate at rot
     let dash_angle = WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_AIR_DASH_ANGLE);
-    apply_body_tilt(boma, dash_angle);
+    helper::apply_body_tilt(boma, dash_angle);
     let rad = dash_angle.to_radians();
     sv_kinetic_energy!(set_speed, fighter, *FIGHTER_KINETIC_ENERGY_ID_MOTION, rad.cos() * AIR_DASH_SPEED * PostureModule::lr(boma), rad.sin() * AIR_DASH_SPEED);
 
@@ -138,7 +138,7 @@ unsafe extern "C" fn marth_escape_air_end(fighter: &mut L2CFighterCommon) -> L2C
     AttackModule::clear_all(boma);
     KineticModule::enable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
     MotionModule::set_rate(boma, 1.0);
-    apply_body_tilt(boma, 0.0);
+    helper::apply_body_tilt(boma, 0.0);
     EffectModule::kill_kind(boma, Hash40::new("sys_attack_speedline"), false, true);
     ColorBlendModule::cancel_main_color(boma, 0);
     
@@ -149,12 +149,6 @@ unsafe extern "C" fn marth_escape_air_end(fighter: &mut L2CFighterCommon) -> L2C
         WorkModule::off_flag(boma, *FIGHTER_INSTANCE_WORK_ID_FLAG_DISABLE_ESCAPE_AIR);
     }
     0.into()
-}
-
-// Rotate the specified angle around rot
-pub unsafe fn apply_body_tilt(boma: *mut BattleObjectModuleAccessor, angle: f32) {
-    let rot = Vector3f { x: -angle, y: 0.0, z: 0.0 };
-    ModelModule::set_joint_rotate(boma, Hash40::new("rot"), &rot, smash::app::MotionNodeRotateCompose { _address: *MOTION_NODE_ROTATE_COMPOSE_AFTER as u8 }, smash::app::MotionNodeRotateOrder { _address: *MOTION_NODE_ROTATE_ORDER_XYZ as u8 });
 }
 
 // fuck acmd, me and the homies hate acmd

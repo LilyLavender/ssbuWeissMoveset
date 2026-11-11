@@ -84,7 +84,7 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
         WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_GLYPH_TELEPORT_END);
     }
     if WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_GLYPH_TELEPORT) {
-        if helper::is_exist_glyph(boma) {
+        if helper::is_exist_glyph(boma) && helper::get_glyph_type(boma) == GLYPH_TYPE_AIR {
             GroundModule::set_passable_check(boma, false);
             GroundModule::set_collidable(boma, false);
             JostleModule::set_status(boma, false);

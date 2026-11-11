@@ -32,9 +32,9 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
     let status = StatusModule::status_kind(boma);
     if status == *FIGHTER_STATUS_KIND_ESCAPE_AIR
     || status == *FIGHTER_STATUS_KIND_ESCAPE_AIR_SLIDE {
-        escape::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_AIR_DASH_ANGLE));
+        helper::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_AIR_DASH_ANGLE));
     } else if status == *FIGHTER_STATUS_KIND_SPECIAL_HI {
-        escape::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_TILT));
+        helper::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_TILT));
     }
 
     // Reset lightning extra airdash when landing or on ledge

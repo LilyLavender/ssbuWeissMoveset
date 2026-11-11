@@ -131,7 +131,13 @@ unsafe extern "C" fn marth_iceshard_move_end(weapon: &mut L2CWeaponCommon) -> L2
 
 unsafe extern "C" fn marth_iceshard_game_move(agent: &mut L2CAgentBase) {
     if macros::is_excute(agent) {
-        macros::ATTACK_FP(agent, 0, 0, Hash40::new("top"), 8.0, 60, 40, 0, 20, 2.0, 0.0, 0.0, 0.0, Hash40::new("collision_attr_normal"), 0.0, 1.0, 1.0, false, false, 0, *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_MAGIC, *COLLISION_SITUATION_MASK_GA, false, *ATTACK_REGION_NONE, *COLLISION_CATEGORY_MASK_ALL, false, *COLLISION_PART_MASK_ALL, false, true, true, true, 0, false, false, *ATTACK_LR_CHECK_SPEED, false, false, false, false, false, *COLLISION_SHAPE_TYPE_SPHERE);
+        let (attr, sound) = if helper::get_owner_dust(agent.module_accessor) == DUST_TYPE_LIGHTNING {
+            // Paralyze in lightning mode
+            (Hash40::new("collision_attr_paralyze"), *COLLISION_SOUND_ATTR_ELEC)
+        } else {
+            (Hash40::new("collision_attr_normal"), *COLLISION_SOUND_ATTR_MAGIC)
+        };
+        macros::ATTACK_FP(agent, 0, 0, Hash40::new("top"), 8.0, 60, 40, 0, 20, 2.0, 0.0, 0.0, 0.0, attr, 0.0, 1.0, 1.0, false, false, 0, *ATTACK_SOUND_LEVEL_S, sound, *COLLISION_SITUATION_MASK_GA, false, *ATTACK_REGION_NONE, *COLLISION_CATEGORY_MASK_ALL, false, *COLLISION_PART_MASK_ALL, false, true, true, true, 0, false, false, *ATTACK_LR_CHECK_SPEED, false, false, false, false, false, *COLLISION_SHAPE_TYPE_SPHERE);
     }
 }
 

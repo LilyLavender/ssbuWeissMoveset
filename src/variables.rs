@@ -65,6 +65,8 @@ pub const ATTACK_HI4_CHARGE_HITBOX_SIZE_MULT_STEP: f32 = 0.02;      // Hitbox si
 // Neutral Special
 pub const SPECIAL_N_NORMAL_HIT_COUNT: i32 = 7;      // Number of rapid hits with no dust
 pub const SPECIAL_N_FIRE_SELF_DAMAGE: f32 = 12.0;   // Self-damage from explosion
+// Side special
+pub const SPECIAL_S_CHARGE_FRAME: f32 = 6.0;    // Frames of charging for a floor glyph
 // Up special
 pub const SPECIAL_HI_STARTUP_FRAMES: f32 = 8.0;     // Frames before speed kicks in
 pub const SPECIAL_HI_TRAVEL_FRAMES: f32 = 14.0;     // Frames of travel
@@ -88,10 +90,16 @@ pub const AIR_DASH_CANCEL_FRAME: f32 = 6.0;         // Cancel into aerials, spec
 pub const AIR_DASH_END_SPEED_MUL: f32 = 0.35;       // Momentum kept transitioning into fall
 
 // Iceshard
+pub const GLYPH_TYPE_AIR: i32 = 0;                      // Aerial glyph (tap)
+pub const GLYPH_TYPE_FLOOR: i32 = 1;                    // Floor glyph (hold)
 pub const ICESHARD_GLYPH_OFFSET_X: f32 = 24.0;          // Glyph spawn distance offset x
 pub const ICESHARD_GLYPH_OFFSET_Y: f32 = 26.0;          // Glyph spawn distance offset y
+pub const ICESHARD_FLOOR_RAY_LENGTH: f32 = 60.0;        // Length of raycheck to place floor glyph
+pub const ICESHARD_FLOOR_GLYPH_Y_OFFSET: f32 = 1.0;     // Floor glyph height above floor
+pub const ICESHARD_PILLAR_LIFE_FRAMES: i32 = 24;        // Life (pillar)
+pub const ICESHARD_BURST_LIFE_FRAMES: i32 = 20;         // Life (burst)
 pub const ICESHARD_HOMING_SPEED: f32 = 4.0;             // Iceshard movement speed
-pub const ICESHARD_LIFE_FRAMES: i32 = 60;               // Life
+pub const ICESHARD_LIFE_FRAMES: i32 = 60;               // Life (iceshard)
 pub const ICESHARD_TARGET_SEARCH_RANGE: f32 = 100.0;    // Max distance for targetting
 
 // Params

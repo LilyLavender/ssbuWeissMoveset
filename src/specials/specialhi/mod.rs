@@ -61,8 +61,17 @@ unsafe extern "C" fn marth_specialhi_main_loop(fighter: &mut L2CFighterCommon) -
     let status_frame = fighter.global_table[STATUS_FRAME].get_f32();
     let travel_end = SPECIAL_HI_STARTUP_FRAMES + SPECIAL_HI_TRAVEL_FRAMES;
 
+    // After teleporting, re-enable collision
+    let teleport_end = WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_HI_GLYPH_TELEPORT_END);
+    if teleport_end {
+        GroundModule::set_passable_check(boma, true);
+        GroundModule::set_collidable(boma, true);
+        JostleModule::set_status(boma, true);
+        WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_HI_GLYPH_TELEPORT_END);
+    }
+
     // ret on trans cliff
-    if fighter.sub_transition_group_check_air_cliff().get_bool() {
+    if !teleport_end && fighter.sub_transition_group_check_air_cliff().get_bool() {
         return 1.into();
     }
     // ret during hitlag
@@ -103,10 +112,25 @@ unsafe extern "C" fn marth_specialhi_main_loop(fighter: &mut L2CFighterCommon) -
     };
     sv_kinetic_energy!(set_speed, fighter, *FIGHTER_KINETIC_ENERGY_ID_MOTION, angle.cos() * speed * PostureModule::lr(boma), angle.sin() * speed);
     WorkModule::set_float(boma, tilt, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_TILT);
-    escape::apply_body_tilt(boma, tilt);
+    helper::apply_body_tilt(boma, tilt);
 
     // Lunge
     if status_frame == SPECIAL_HI_STARTUP_FRAMES {
+        // Teleport to glyph if exists
+        if helper::is_exist_glyph(boma) && helper::get_glyph_type(boma) == GLYPH_TYPE_FLOOR {
+            // Clear hitboxes to stop interpolation!!!
+            AttackModule::clear_all(boma);
+            GroundModule::set_passable_check(boma, false);
+            GroundModule::set_collidable(boma, false);
+            JostleModule::set_status(boma, false);
+
+            // Teleport
+            let pos = helper::get_glyph_position(boma);
+            let new_pos = Vector3f { x: (*pos).x, y: (*pos).y, z: (*pos).z };
+            PostureModule::set_pos(boma, &new_pos);
+            helper::kill_glyph(boma);
+            WorkModule::on_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_HI_GLYPH_TELEPORT_END);
+        }
         // Lunge motion
         MotionModule::change_motion(boma, Hash40::new("special_air_hi"), 0.0, 1.0, false, 0.0, false, false);
         MotionModule::set_rate(boma, MotionModule::end_frame(boma) / SPECIAL_HI_TRAVEL_FRAMES);
@@ -143,10 +167,14 @@ unsafe extern "C" fn marth_specialhi_main_loop(fighter: &mut L2CFighterCommon) -
 
 unsafe extern "C" fn marth_specialhi_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
+    GroundModule::set_passable_check(boma, true);
+    GroundModule::set_collidable(boma, true);
+    JostleModule::set_status(boma, true);
+    WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_HI_GLYPH_TELEPORT_END);
     AttackModule::clear_all(boma);
     KineticModule::enable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
     MotionModule::set_rate(boma, 1.0);
-    escape::apply_body_tilt(boma, 0.0);
+    helper::apply_body_tilt(boma, 0.0);
     EffectModule::kill_kind(boma, Hash40::new("weiss_rush_start"), false, true);
     EffectModule::kill_kind(boma, Hash40::new("weiss_rush"), false, true);
     0.into()
