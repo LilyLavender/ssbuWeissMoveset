@@ -21,10 +21,28 @@ unsafe extern "C" fn marth_game_specials1(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn marth_effect_specials1(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 8.0);
+    if macros::is_excute(agent) {
+        macros::EFFECT_FOLLOW(agent, Hash40::new("marth_sword_blue"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1, true);
+    }
+    frame(agent.lua_state_agent, 9.0);
+    if macros::is_excute(agent) {
+        macros::EFFECT_FOLLOW(agent, Hash40::new("marth_mc_1"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, true);
+        EffectModule::set_disable_render_offset_last(agent.module_accessor);
+    }
+    frame(agent.lua_state_agent, 11.0);
+    if macros::is_excute(agent) {
+        macros::EFFECT_OFF_KIND(agent, Hash40::new("marth_sword_blue"), false, true);
+    }
+}
+
 pub fn install() {
     Agent::new("marth")
         .set_costume(marked_costumes())
         .game_acmd("game_specials1", marth_game_specials1, Default)
         .game_acmd("game_specialairs1", marth_game_specials1, Default)
+        .effect_acmd("effect_specials1", marth_effect_specials1, Default)
+        .effect_acmd("effect_specialairs1", marth_effect_specials1, Default)
         .install();
 }

@@ -48,6 +48,7 @@ pub const DUST_LIGHTNING_DAMAGE_REACTION_MUL: f32 = 1.0;    // Lightning: Knockb
 pub const FRAME_DUST_GLOW_REFRESH_COUNT_1: i32 = 5;                 // 
 pub const FRAME_DUST_GLOW_REFRESH_COUNT_2: i32 = 10;                // 
 pub const FRAME_DUST_GLOW_RESET_COUNT: i32 = 20;                    // 
+// Smash attacks
 pub const ATTACK_S4_LIGHTNING_HIT_COUNT: i32 = 8;                   // Number of lightning hitboxes
 pub const ATTACK_S4_LIGHTNING_START_Z: f32 = 10.0;                  // Offset lightning starts from
 pub const ATTACK_S4_LIGHTNING_STEP_Z: f32 = 8.0;                    // Lightning count
@@ -61,12 +62,30 @@ pub const ATTACK_HI4_CHARGE_POS_Z_STEP: f32 = 0.5;                  // Z distanc
 pub const ATTACK_HI4_CHARGE_SIZE_STEP: f32 = 0.01;                  // Effect scale gained per frame
 pub const ATTACK_HI4_CHARGE_POS_Y_MULT_STEP: f32 = 1.0 / 120.0;     // Y rise multiplier gained per frame
 pub const ATTACK_HI4_CHARGE_HITBOX_SIZE_MULT_STEP: f32 = 0.02;      // Hitbox size multiplier gained per frame
-pub const SPECIAL_N_NORMAL_HIT_COUNT: i32 = 7;                      // Number of rapid hits with no dust
-pub const SPECIAL_N_FIRE_SELF_DAMAGE: f32 = 12.0;                   // Self-damage from explosion
-pub const SPECIAL_LW_MENU_FRAME_START: f32 = 10.0;                  // First frame the dust selection menu accepts input
-pub const SPECIAL_LW_MENU_FRAME_END: f32 = 44.0;                    // Last frame the dust selection menu accepts input
-pub const SPECIAL_LW_AIR_FALL_MIN_FRAME: f32 = 2.0;                 // Leaving the ground after this status frame drops into FALL
-pub const SPECIAL_LW_GLYPH_TELEPORT_DROP: f32 = 10.0;               // Units below the glyph to teleport to
+// Neutral Special
+pub const SPECIAL_N_NORMAL_HIT_COUNT: i32 = 7;      // Number of rapid hits with no dust
+pub const SPECIAL_N_FIRE_SELF_DAMAGE: f32 = 12.0;   // Self-damage from explosion
+// Up special
+pub const SPECIAL_HI_STARTUP_FRAMES: f32 = 8.0;     // Frames before speed kicks in
+pub const SPECIAL_HI_TRAVEL_FRAMES: f32 = 14.0;     // Frames of travel
+pub const SPECIAL_HI_SPEED_START: f32 = 5.4;        // Initial speed
+pub const SPECIAL_HI_SPEED_END: f32 = 1.4;          // End speed
+pub const SPECIAL_HI_END_FRAMES: f32 = 16.0;        // Frames after speed is cut and before transing into special fall
+pub const SPECIAL_HI_END_ANIM_FRAMES: f32 = 20.0;   // Frames of the end animation to play
+pub const SPECIAL_HI_ANGLE: f32 = 65.0;             // Travel angle by default
+pub const SPECIAL_HI_STICK_ANGLE: f32 = 22.0;       // Max degrees the stick can affect the angle
+pub const SPECIAL_HI_STICK_DEADZONE: f32 = 0.3;     // Stick x requirement for angling
+// Down special
+pub const SPECIAL_LW_MENU_FRAME_START: f32 = 10.0;      // First frame the dust selection menu accepts input
+pub const SPECIAL_LW_MENU_FRAME_END: f32 = 44.0;        // Last frame the dust selection menu accepts input
+pub const SPECIAL_LW_AIR_FALL_MIN_FRAME: f32 = 2.0;     // Leaving the ground after this status frame drops into FALL
+pub const SPECIAL_LW_GLYPH_TELEPORT_DROP: f32 = 10.0;   // Units below the glyph to teleport to
+// Air dash
+pub const AIR_DASH_SPEED: f32 = 2.6;                // Airdash speed
+pub const AIR_DASH_FRAMES: f32 = 10.0;              // Frame count
+pub const AIR_DASH_INTANGIBLE_FRAMES: f32 = 4.0;    // Intangible frames (starting at first)
+pub const AIR_DASH_CANCEL_FRAME: f32 = 6.0;         // Cancel into aerials, specials, double jump starting at this frame
+pub const AIR_DASH_END_SPEED_MUL: f32 = 0.35;       // Momentum kept transitioning into fall
 
 // Iceshard
 pub const ICESHARD_GLYPH_OFFSET_X: f32 = 24.0;          // Glyph spawn distance offset x

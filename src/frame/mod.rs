@@ -17,6 +17,32 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
         apply_kinetics(fighter, selected_dust);
     }
 
+    // Air dash momentum
+    if WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_AIR_DASH_CARRY) {
+        if StatusModule::status_kind(boma) == *FIGHTER_STATUS_KIND_FALL {
+            let speed_x = WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_AIR_DASH_CARRY_X);
+            let speed_y = WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_AIR_DASH_CARRY_Y);
+            sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, speed_x, 0.0);
+            sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_GRAVITY, 0.0, speed_y);
+        }
+        WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_AIR_DASH_CARRY);
+    }
+
+    // Tilt body during airdash and up b
+    let status = StatusModule::status_kind(boma);
+    if status == *FIGHTER_STATUS_KIND_ESCAPE_AIR
+    || status == *FIGHTER_STATUS_KIND_ESCAPE_AIR_SLIDE {
+        escape::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_AIR_DASH_ANGLE));
+    } else if status == *FIGHTER_STATUS_KIND_SPECIAL_HI {
+        escape::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_TILT));
+    }
+
+    // Reset lightning extra airdash when landing or on ledge
+    if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND
+    || StatusModule::status_kind(boma) == *FIGHTER_STATUS_KIND_CLIFF_CATCH {
+        WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_AIR_DASH_SECOND_USED);
+    }
+
     // Remove dust when enough damage has been taken
     let perc_select = WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
     if perc_select + DUST_REMOVE_DAMAGE_TAKEN <= DamageModule::damage(boma, 0) {
