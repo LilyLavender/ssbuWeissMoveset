@@ -1,5 +1,124 @@
 use super::*;
 
+// Wheel icon summoning data
+const WHEEL_ICONS: [(i32, i32, &str, i32, i32); 3] = [
+    (DUST_TYPE_FIRE, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_FIRE_USABLE, "weiss_dust_fire", FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_HANDLE_FIRE, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_GLOW_FIRE),
+    (DUST_TYPE_LIGHTNING, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_LIGHTNING_USABLE, "weiss_dust_lightning", FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_HANDLE_LIGHTNING, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_GLOW_LIGHTNING),
+    (DUST_TYPE_ICE, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_ICE_USABLE, "weiss_dust_ice", FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_HANDLE_ICE, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_GLOW_ICE),
+];
+
+// Ret placement given dust
+unsafe fn wheel_icon_offset(boma: *mut BattleObjectModuleAccessor, dust: i32) -> (f32, f32) {
+    let half_height = WorkModule::get_param_float(boma, hash40("height"), 0) / 2.0;
+    match dust {
+        DUST_TYPE_FIRE => (half_height + SPECIAL_LW_WHEEL_RADIUS, 0.0),
+        DUST_TYPE_LIGHTNING => (half_height, SPECIAL_LW_WHEEL_RADIUS),
+        _ => (half_height, -SPECIAL_LW_WHEEL_RADIUS),
+    }
+}
+
+// Spawn dark glow given dust
+unsafe fn spawn_wheel_glow(boma: *mut BattleObjectModuleAccessor, dust: i32) -> i32 {
+    let (y, z) = wheel_icon_offset(boma, dust);
+    let pos = Vector3f { x: 0.0, y, z };
+    let rot = Vector3f { x: 0.0, y: 0.0, z: 0.0 };
+    EffectModule::req_follow(boma, Hash40::new("weiss_aura_dark"), Hash40::new("top"), &pos, &rot, 1.5, true, 0, 0, 0, 0, 0, false, false) as i32
+}
+
+// Spawn icon given dust & whether it should be highlighted
+unsafe fn spawn_wheel_icon(boma: *mut BattleObjectModuleAccessor, dust: i32, effect: &str, highlighted: bool) -> i32 {
+    let (y, z) = wheel_icon_offset(boma, dust);
+    let pos = Vector3f { x: 0.0, y, z };
+    let rot = Vector3f { x: 0.0, y: 0.0, z: 0.0 };
+    let handle = EffectModule::req_follow(boma, Hash40::new(effect), Hash40::new("top"), &pos, &rot, SPECIAL_LW_ICON_SIZE, true, 0, 0, 0, 0, 0, false, false);
+    if highlighted {
+        let scale = SPECIAL_LW_ICON_SIZE * SPECIAL_LW_ICON_HIGHLIGHT_SCALE;
+        EffectModule::set_scale(boma, handle as u32, &Vector3f { x: scale, y: scale, z: scale });
+    }
+    handle as i32
+}
+
+// Redraw wheel effects if Weiss moves
+pub unsafe fn wheel_follow_tick(boma: *mut BattleObjectModuleAccessor) {
+    // Ret if wheel isn't open
+    if !WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_WHEEL_OPEN) {
+        return;
+    }
+
+    // Ret if pos hasn't changed
+    let pos = *PostureModule::pos(boma);
+    if (pos.x - WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_WHEEL_POS_X)).abs() < 0.001
+    && (pos.y - WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_WHEEL_POS_Y)).abs() < 0.001 {
+        return;
+    }
+
+    // Kill effect and summon new one
+    WorkModule::set_float(boma, pos.x, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_WHEEL_POS_X);
+    WorkModule::set_float(boma, pos.y, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_WHEEL_POS_Y);
+    let pick = WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_HIGHLIGHT);
+    for (dust, _, effect, handle_id, _) in WHEEL_ICONS {
+        if WorkModule::get_int(boma, handle_id) != 0 {
+            kill_wheel_effect(boma, handle_id);
+            WorkModule::set_int(boma, spawn_wheel_icon(boma, dust, effect, dust == pick), handle_id);
+        }
+    }
+}
+
+unsafe fn kill_wheel_effect(boma: *mut BattleObjectModuleAccessor, handle_id: i32) {
+    let handle = WorkModule::get_int(boma, handle_id);
+    if handle != 0 {
+        EffectModule::kill(boma, handle as u32, true, true);
+        WorkModule::set_int(boma, 0, handle_id);
+    }
+}
+
+// Handles closing the wheel
+unsafe fn close_wheel(boma: *mut BattleObjectModuleAccessor, keep: i32) {
+    // Continue move as normal
+    WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_WHEEL_OPEN);
+    MotionModule::set_rate(boma, 1.0);
+    
+    // Kill all effects except the selected one
+    let mut kept = false;
+    for (dust, _, effect, handle_id, glow_id) in WHEEL_ICONS {
+        if dust == keep && WorkModule::get_int(boma, handle_id) != 0 {
+            kept = true;
+            kill_wheel_effect(boma, glow_id);
+            let (y, z) = wheel_icon_offset(boma, dust);
+            let base = *PostureModule::pos(boma);
+            let world = Vector3f { x: base.x + z * PostureModule::lr(boma), y: base.y + y, z: base.z };
+            let rot = Vector3f { x: 0.0, y: 0.0, z: 0.0 };
+            let glow = EffectModule::req(boma, Hash40::new("weiss_aura_dark"), &world, &rot, 1.5, 0, -1, false, 0);
+            WorkModule::set_int(boma, glow as i32, glow_id);
+            continue;
+        }
+        kill_wheel_effect(boma, handle_id);
+        kill_wheel_effect(boma, glow_id);
+        EffectModule::kill_kind(boma, Hash40::new(effect), true, true);
+    }
+    let linger_frames = if kept { SPECIAL_LW_CHOSEN_LINGER_FRAMES } else { 0 };
+    WorkModule::set_int(boma, linger_frames, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_LINGER);
+    if !kept {
+        EffectModule::kill_kind(boma, Hash40::new("weiss_aura_dark"), true, true);
+    }
+}
+
+// Linger chosen effect
+pub unsafe fn wheel_linger_tick(boma: *mut BattleObjectModuleAccessor) {
+    if WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_LINGER) <= 0 {
+        return;
+    }
+    WorkModule::dec_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_LINGER);
+    if WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_LINGER) <= 0 {
+        for (_, _, effect, handle_id, glow_id) in WHEEL_ICONS {
+            kill_wheel_effect(boma, handle_id);
+            kill_wheel_effect(boma, glow_id);
+            EffectModule::kill_kind(boma, Hash40::new(effect), true, true);
+        }
+        EffectModule::kill_kind(boma, Hash40::new("weiss_aura_dark"), true, true);
+    }
+}
+
 unsafe extern "C" fn marth_speciallw_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_AIR {
@@ -98,64 +217,67 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
     }
 
     if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND {
-        let motion_frame = MotionModule::frame(boma);
-        let half_height = WorkModule::get_param_float(boma, hash40("height"), 0) / 2.0;
-
-        if motion_frame >= SPECIAL_LW_MENU_FRAME_START && motion_frame <= SPECIAL_LW_MENU_FRAME_END {
-            let fire_usable = WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_FIRE_USABLE);
-            let lightning_usable = WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_LIGHTNING_USABLE);
-            let ice_usable = WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_ICE_USABLE);
-            // Summon effects
-            if fire_usable {
-                macros::EFFECT(fighter, Hash40::new("sys_aura_light"), Hash40::new("top"), 0, half_height + 14.0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
-                macros::LAST_EFFECT_SET_COLOR(fighter, DUST_FIRE_COLOR_R, DUST_FIRE_COLOR_G, DUST_FIRE_COLOR_B);
-            }
-            if lightning_usable {
-                macros::EFFECT(fighter, Hash40::new("sys_aura_light"), Hash40::new("top"), 0.0, half_height, 12.0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
-                macros::LAST_EFFECT_SET_COLOR(fighter, DUST_LIGHTNING_COLOR_R, DUST_LIGHTNING_COLOR_G, DUST_LIGHTNING_COLOR_B);
-            }
-            if ice_usable {
-                macros::EFFECT(fighter, Hash40::new("sys_aura_light"), Hash40::new("top"), 0.0, half_height, -12.0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
-                macros::LAST_EFFECT_SET_COLOR(fighter, DUST_ICE_COLOR_R, DUST_ICE_COLOR_G, DUST_ICE_COLOR_B);
-            }
-
-            // Handle switching
-            if PostureModule::lr(boma) == 1.0 {
-                if ControlModule::get_stick_y(boma) > STICK_THRESHOLD && fire_usable {
-                    WorkModule::set_int(boma, DUST_TYPE_FIRE, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-                    fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                } else if ControlModule::get_stick_x(boma) < -STICK_THRESHOLD && ice_usable {
-                    WorkModule::set_int(boma, DUST_TYPE_ICE, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-                    fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                } else if ControlModule::get_stick_x(boma) > STICK_THRESHOLD && lightning_usable {
-                    WorkModule::set_int(boma, DUST_TYPE_LIGHTNING, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-                    fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                } else if ControlModule::get_stick_y(boma) < -STICK_THRESHOLD {
-                    WorkModule::set_int(boma, DUST_TYPE_NORMAL, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-                    fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
+        // Summon wheel
+        if !WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_WHEEL_OPEN)
+        && MotionModule::frame(boma) >= SPECIAL_LW_WHEEL_FRAME {
+            WorkModule::set_int(boma, 1, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_LINGER);
+            wheel_linger_tick(boma);
+            WorkModule::on_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_WHEEL_OPEN);
+            WorkModule::set_int(boma, DUST_TYPE_NORMAL, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_HIGHLIGHT);
+            MotionModule::set_rate(boma, 0.0);
+            for (dust, usable_flag, effect, handle_id, glow_id) in WHEEL_ICONS {
+                if !WorkModule::is_flag(boma, usable_flag) {
+                    WorkModule::set_int(boma, 0, handle_id);
+                    WorkModule::set_int(boma, 0, glow_id);
+                    continue;
                 }
-            } else {
-                if ControlModule::get_stick_y(boma) > STICK_THRESHOLD && fire_usable {
-                    WorkModule::set_int(boma, DUST_TYPE_FIRE, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-                    fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                } else if ControlModule::get_stick_x(boma) > STICK_THRESHOLD && ice_usable {
-                    WorkModule::set_int(boma, DUST_TYPE_ICE, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-                    fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                } else if ControlModule::get_stick_x(boma) < -STICK_THRESHOLD && lightning_usable {
-                    WorkModule::set_int(boma, DUST_TYPE_LIGHTNING, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-                    fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                } else if ControlModule::get_stick_y(boma) < -STICK_THRESHOLD {
-                    WorkModule::set_int(boma, DUST_TYPE_NORMAL, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
-                    fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
-                }
+                WorkModule::set_int(boma, spawn_wheel_glow(boma, dust), glow_id);
+                WorkModule::set_int(boma, spawn_wheel_icon(boma, dust, effect, false), handle_id);
             }
+            let pos = *PostureModule::pos(boma);
+            WorkModule::set_float(boma, pos.x, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_WHEEL_POS_X);
+            WorkModule::set_float(boma, pos.y, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_WHEEL_POS_Y);
+        }
 
+        // Handle selecting dust
+        if WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_WHEEL_OPEN) {
             if ControlModule::check_button_trigger(boma, *CONTROL_PAD_BUTTON_GUARD) {
-                CancelModule::enable_cancel(boma);
+                fighter.change_status(FIGHTER_STATUS_KIND_WAIT.into(), false.into());
+                return 1.into();
+            }
+            let stick_x = ControlModule::get_stick_x(boma) * PostureModule::lr(boma);
+            let stick_y = ControlModule::get_stick_y(boma);
+            let mut pick = DUST_TYPE_NORMAL;
+            if stick_y > STICK_THRESHOLD && WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_FIRE_USABLE) {
+                pick = DUST_TYPE_FIRE;
+            } else if stick_x > STICK_THRESHOLD && WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_LIGHTNING_USABLE) {
+                pick = DUST_TYPE_LIGHTNING;
+            } else if stick_x < -STICK_THRESHOLD && WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_DUST_ICE_USABLE) {
+                pick = DUST_TYPE_ICE;
+            }
+            if pick != WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_HIGHLIGHT) {
+                WorkModule::set_int(boma, pick, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_WHEEL_HIGHLIGHT);
+                for (dust, _, _, handle_id, _) in WHEEL_ICONS {
+                    let handle = WorkModule::get_int(boma, handle_id);
+                    if handle != 0 {
+                        let scale = if dust == pick { 
+                            SPECIAL_LW_ICON_SIZE * SPECIAL_LW_ICON_HIGHLIGHT_SCALE
+                        } else {
+                            SPECIAL_LW_ICON_SIZE
+                        };
+                        EffectModule::set_scale(boma, handle as u32, &Vector3f { x: scale, y: scale, z: scale });
+                    }
+                }
+            }
+            if !ControlModule::check_button_on(boma, *CONTROL_PAD_BUTTON_SPECIAL) {
+                WorkModule::set_int(boma, pick, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
+                close_wheel(boma, pick);
+                fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
+                return 1.into();
             }
         }
     }
-    
+
     0.into()
 }
 
@@ -193,14 +315,17 @@ unsafe extern "C" fn marth_speciallw_end(fighter: &mut L2CFighterCommon) -> L2CV
     GroundModule::set_collidable(boma, true);
     JostleModule::set_status(boma, true);
     WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_GLYPH_TELEPORT);
+
+    // Clear wheel
+    if WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_WHEEL_OPEN) {
+        close_wheel(boma, DUST_TYPE_NORMAL);
+    }
     0.into()
 }
 
 unsafe extern "C" fn marth_game_speciallw(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 6.0);
     macros::FT_MOTION_RATE(agent, 3.0);
-    frame(agent.lua_state_agent, SPECIAL_LW_MENU_FRAME_END);
-    macros::FT_MOTION_RATE(agent, 1.0);
 }
 
 unsafe extern "C" fn marth_game_speciallwhit(agent: &mut L2CAgentBase) {

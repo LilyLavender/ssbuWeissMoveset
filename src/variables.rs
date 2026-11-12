@@ -78,8 +78,11 @@ pub const SPECIAL_HI_ANGLE: f32 = 65.0;             // Travel angle by default
 pub const SPECIAL_HI_STICK_ANGLE: f32 = 22.0;       // Max degrees the stick can affect the angle
 pub const SPECIAL_HI_STICK_DEADZONE: f32 = 0.3;     // Stick x requirement for angling
 // Down special
-pub const SPECIAL_LW_MENU_FRAME_START: f32 = 10.0;      // First frame the dust selection menu accepts input
-pub const SPECIAL_LW_MENU_FRAME_END: f32 = 44.0;        // Last frame the dust selection menu accepts input
+pub const SPECIAL_LW_WHEEL_FRAME: f32 = 10.0;           // Frame motion freezes on while selecting
+pub const SPECIAL_LW_WHEEL_RADIUS: f32 = 13.0;          // Distance of icons from the center
+pub const SPECIAL_LW_ICON_SIZE: f32 = 1.0;              // Size multiplier of icons
+pub const SPECIAL_LW_ICON_HIGHLIGHT_SCALE: f32 = 1.3;   // Size multiplier of the highlighted icon
+pub const SPECIAL_LW_CHOSEN_LINGER_FRAMES: i32 = 35;    // Frames the chosen icon stays after choosing
 pub const SPECIAL_LW_AIR_FALL_MIN_FRAME: f32 = 2.0;     // Leaving the ground after this status frame drops into FALL
 pub const SPECIAL_LW_GLYPH_TELEPORT_DROP: f32 = 10.0;   // Units below the glyph to teleport to
 // Air dash

@@ -37,6 +37,10 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
         helper::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_TILT));
     }
 
+    // Down b wheel follows
+    specials::speciallw::wheel_follow_tick(boma);
+    specials::speciallw::wheel_linger_tick(boma);
+
     // Reset lightning extra airdash when landing or on ledge
     if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND
     || StatusModule::status_kind(boma) == *FIGHTER_STATUS_KIND_CLIFF_CATCH {
