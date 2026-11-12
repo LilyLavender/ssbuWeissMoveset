@@ -62,19 +62,19 @@ pub const FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_TILT : i32 = 0x5C;
 pub const FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_WHEEL_POS_X : i32 = 0x5D;
 pub const FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_WHEEL_POS_Y : i32 = 0x5E;
 
-// iceshard
-pub static mut FIGHTER_MARTH_GENERATE_ARTICLE_ICESHARD : i32 = -1;
-pub static mut WEAPON_KIND_MARTH_ICESHARD : i32 = -1;
-pub const WEAPON_MARTH_ICESHARD_STATUS_KIND_GLYPH: i32 = 0x0;
-pub const WEAPON_MARTH_ICESHARD_STATUS_KIND_MOVE: i32 = 0x1;
-pub const WEAPON_MARTH_ICESHARD_STATUS_KIND_PILLAR: i32 = 0x2;
-pub const WEAPON_MARTH_ICESHARD_STATUS_KIND_BURST: i32 = 0x3;
-pub const WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_INT_LIFE: i32 = 0x10000009;
-pub const WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_INT_GLYPH_TYPE: i32 = 0x1000000A;
-pub const WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_INT_FRAME: i32 = 0x1000000B;
-pub const FIGHTER_MARTH_INSTANCE_WORK_ID_INT_ICESHARD_ID: i32 = 0x100000C1;
-pub const WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_FLAG_KILL: i32 = 0x20000007;
-pub const WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_FLAG_PATCH_ON: i32 = 0x20000008;
+// Glyph
+pub static mut FIGHTER_MARTH_GENERATE_ARTICLE_GLYPH : i32 = -1;
+pub static mut WEAPON_KIND_MARTH_GLYPH : i32 = -1;
+pub const WEAPON_MARTH_GLYPH_STATUS_KIND_GLYPH: i32 = 0x0;
+pub const WEAPON_MARTH_GLYPH_STATUS_KIND_ICESHARD: i32 = 0x1;
+pub const WEAPON_MARTH_GLYPH_STATUS_KIND_PILLAR: i32 = 0x2;
+pub const WEAPON_MARTH_GLYPH_STATUS_KIND_BURST: i32 = 0x3;
+pub const WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_LIFE: i32 = 0x10000009;
+pub const WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_GLYPH_TYPE: i32 = 0x1000000A;
+pub const WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_FRAME: i32 = 0x1000000B;
+pub const FIGHTER_MARTH_INSTANCE_WORK_ID_INT_GLYPH_ID: i32 = 0x100000C1;
+pub const WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_FLAG_KILL: i32 = 0x20000007;
+pub const WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_FLAG_PATCH_ON: i32 = 0x20000008;
 
 pub static mut MARKED_COLORS: [bool; 256] = [false; 256];
 
@@ -118,7 +118,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
     }
 
     param_config::disable_kirby_copy(*FIGHTER_KIND_MARTH, marked_slots.clone());
-    param_config::disable_villager_pocket(*FIGHTER_KIND_MARTH, marked_slots.clone(), unsafe { WEAPON_KIND_MARTH_ICESHARD });
+    param_config::disable_villager_pocket(*FIGHTER_KIND_MARTH, marked_slots.clone(), unsafe { WEAPON_KIND_MARTH_GLYPH });
     param_config::update_int_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("attack_combo_max"), 0, PARAM_ATTACK_COMBO_MAX));
     param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("combo_attack_12_end"), 0, PARAM_COMBO_ATTACK_12_END));
     param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("combo_attack_13_end"), 0, PARAM_COMBO_ATTACK_13_END));
@@ -352,7 +352,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
     smashes::install();
     specials::install();
     throws::install();
-    iceshard::install();
+    glyph::install();
     escape::install();
 }
 
@@ -377,7 +377,7 @@ mod grounded;
 mod smashes;
 mod specials;
 mod throws;
-mod iceshard;
+mod glyph;
 mod escape;
 mod helper;
 mod variables;
@@ -399,8 +399,8 @@ pub fn main() {
     }
 
     unsafe {
-        let iceshard = smashline::clone_weapon("marth", "iceshard", *WEAPON_KIND_LINK_SWORD_BEAM, false);
-        FIGHTER_MARTH_GENERATE_ARTICLE_ICESHARD = iceshard.generate_id;
-        WEAPON_KIND_MARTH_ICESHARD = iceshard.weapon_id;
+        let glyph = smashline::clone_weapon("marth", "glyph", *WEAPON_KIND_LINK_SWORD_BEAM, false);
+        FIGHTER_MARTH_GENERATE_ARTICLE_GLYPH = glyph.generate_id;
+        WEAPON_KIND_MARTH_GLYPH = glyph.weapon_id;
     }
 }

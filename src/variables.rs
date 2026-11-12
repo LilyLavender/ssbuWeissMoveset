@@ -92,15 +92,15 @@ pub const AIR_DASH_INTANGIBLE_FRAMES: f32 = 4.0;    // Intangible frames (starti
 pub const AIR_DASH_CANCEL_FRAME: f32 = 6.0;         // Cancel into aerials, specials, double jump starting at this frame
 pub const AIR_DASH_END_SPEED_MUL: f32 = 0.35;       // Momentum kept transitioning into fall
 
-// Iceshard
+// Glyph
 pub const GLYPH_TYPE_AIR: i32 = 0;                      // Aerial glyph (tap)
 pub const GLYPH_TYPE_FLOOR: i32 = 1;                    // Floor glyph (hold)
-pub const ICESHARD_GLYPH_OFFSET_X: f32 = 24.0;          // Glyph spawn distance offset x
-pub const ICESHARD_GLYPH_OFFSET_Y: f32 = 26.0;          // Glyph spawn distance offset y
-pub const ICESHARD_FLOOR_RAY_LENGTH: f32 = 60.0;        // Length of raycheck to place floor glyph
-pub const ICESHARD_FLOOR_GLYPH_Y_OFFSET: f32 = 1.0;     // Floor glyph height above floor
-pub const ICESHARD_PILLAR_LIFE_FRAMES: i32 = 24;        // Life (pillar)
-pub const ICESHARD_BURST_LIFE_FRAMES: i32 = 20;         // Life (burst)
+pub const GLYPH_OFFSET_X: f32 = 24.0;                   // Glyph spawn distance offset x
+pub const GLYPH_OFFSET_Y: f32 = 26.0;                   // Glyph spawn distance offset y
+pub const GLYPH_FLOOR_RAY_LENGTH: f32 = 60.0;           // Length of raycheck to place floor glyph
+pub const GLYPH_FLOOR_Y_OFFSET: f32 = 1.0;              // Floor glyph height above floor
+pub const PILLAR_LIFE_FRAMES: i32 = 24;                 // Life (pillar)
+pub const BURST_LIFE_FRAMES: i32 = 20;                  // Life (burst)
 pub const ICESHARD_HOMING_SPEED: f32 = 4.0;             // Iceshard movement speed
 pub const ICESHARD_LIFE_FRAMES: i32 = 60;               // Life (iceshard)
 pub const ICESHARD_TARGET_SEARCH_RANGE: f32 = 100.0;    // Max distance for targetting

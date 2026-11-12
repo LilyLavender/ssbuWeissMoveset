@@ -1,6 +1,6 @@
 use super::*;
 
-unsafe extern "C" fn marth_iceshard_move_pre(weapon: &mut L2CWeaponCommon) -> L2CValue {
+unsafe extern "C" fn marth_glyph_move_pre(weapon: &mut L2CWeaponCommon) -> L2CValue {
     StatusModule::init_settings(
         weapon.module_accessor, 
         smash::app::SituationKind(*SITUATION_KIND_AIR), 
@@ -16,7 +16,7 @@ unsafe extern "C" fn marth_iceshard_move_pre(weapon: &mut L2CWeaponCommon) -> L2
     return 0.into();
 }
 
-unsafe extern "C" fn marth_iceshard_move_main(weapon: &mut L2CWeaponCommon) -> L2CValue {
+unsafe extern "C" fn marth_glyph_move_main(weapon: &mut L2CWeaponCommon) -> L2CValue {
     let boma = weapon.module_accessor;
     // Get closest player boma
     let d_boma = get_boma_of_closest_player_front_close((*(boma)).battle_object_id as usize);
@@ -43,22 +43,22 @@ unsafe extern "C" fn marth_iceshard_move_main(weapon: &mut L2CWeaponCommon) -> L
     let rot_x = speed_y.atan2(speed_x).to_degrees();
     PostureModule::set_rot(boma, &Vector3f{ x: rot_x, y: 0.0, z: 0.0 }, 0);
 
-    WorkModule::set_int(boma, ICESHARD_LIFE_FRAMES, WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_INT_LIFE);
+    WorkModule::set_int(boma, ICESHARD_LIFE_FRAMES, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_LIFE);
     MotionModule::change_motion(boma, Hash40::new("move"), 0.0, 1.0, false, 0.0, false, false);
 
-    weapon.global_table[SUB_STATUS].assign(&L2CValue::Ptr(marth_iceshard_move_substatus as *const () as _));
-    weapon.fastshift(L2CValue::Ptr(marth_iceshard_move_main_loop as *const () as _))
+    weapon.global_table[SUB_STATUS].assign(&L2CValue::Ptr(marth_glyph_move_substatus as *const () as _));
+    weapon.fastshift(L2CValue::Ptr(marth_glyph_move_main_loop as *const () as _))
 }
 
-unsafe extern "C" fn marth_iceshard_move_substatus(weapon: &mut L2CWeaponCommon) {
+unsafe extern "C" fn marth_glyph_move_substatus(weapon: &mut L2CWeaponCommon) {
     let is_stop = StopModule::is_stop(weapon.module_accessor);
     if !is_stop {
-        WorkModule::dec_int(weapon.module_accessor, WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_INT_LIFE);
+        WorkModule::dec_int(weapon.module_accessor, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_LIFE);
     }
 }
 
-unsafe extern "C" fn marth_iceshard_move_main_loop(weapon: &mut L2CWeaponCommon) -> L2CValue {
-    let life = WorkModule::get_int(weapon.module_accessor, WEAPON_MARTH_ICESHARD_INSTANCE_WORK_ID_INT_LIFE);
+unsafe extern "C" fn marth_glyph_move_main_loop(weapon: &mut L2CWeaponCommon) -> L2CValue {
+    let life = WorkModule::get_int(weapon.module_accessor, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_LIFE);
     let is_touch = GroundModule::is_touch(weapon.module_accessor, *GROUND_TOUCH_FLAG_ALL as u32);
     if life <= 0 || is_touch {
         notify_event_msc_cmd!(weapon, Hash40::new("wn_msc_cmd_self_wn_remove"));
@@ -124,12 +124,12 @@ unsafe extern "C" fn get_boma_of_closest_player_front_close(actor_id: usize) -> 
     closest
 }
 
-unsafe extern "C" fn marth_iceshard_move_end(weapon: &mut L2CWeaponCommon) -> L2CValue {
+unsafe extern "C" fn marth_glyph_move_end(weapon: &mut L2CWeaponCommon) -> L2CValue {
     EffectModule::kill_kind(weapon.module_accessor, Hash40::new("weiss_ice_shard"), true, true);
     return 0.into();
 }
 
-unsafe extern "C" fn marth_iceshard_game_move(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn marth_glyph_game_move(agent: &mut L2CAgentBase) {
     if macros::is_excute(agent) {
         let (attr, sound) = if helper::get_owner_dust(agent.module_accessor) == DUST_TYPE_LIGHTNING {
             // Paralyze in lightning mode
@@ -141,7 +141,7 @@ unsafe extern "C" fn marth_iceshard_game_move(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn marth_iceshard_effect_move(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn marth_glyph_effect_move(agent: &mut L2CAgentBase) {
     if macros::is_excute(agent) {
         macros::EFFECT_FOLLOW(agent, Hash40::new("weiss_ice_shard"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, true);
         macros::LAST_EFFECT_SET_RATE(agent, 0.9);
@@ -149,11 +149,11 @@ unsafe extern "C" fn marth_iceshard_effect_move(agent: &mut L2CAgentBase) {
 }
 
 pub fn install() {
-    Agent::new("marth_iceshard")
-        .status(Pre, WEAPON_MARTH_ICESHARD_STATUS_KIND_MOVE, marth_iceshard_move_pre)
-        .status(Main, WEAPON_MARTH_ICESHARD_STATUS_KIND_MOVE, marth_iceshard_move_main)
-        .status(End, WEAPON_MARTH_ICESHARD_STATUS_KIND_MOVE, marth_iceshard_move_end)
-        .game_acmd("game_move", marth_iceshard_game_move, Default)
-        .effect_acmd("effect_move", marth_iceshard_effect_move, Default)
+    Agent::new("marth_glyph")
+        .status(Pre, WEAPON_MARTH_GLYPH_STATUS_KIND_ICESHARD, marth_glyph_move_pre)
+        .status(Main, WEAPON_MARTH_GLYPH_STATUS_KIND_ICESHARD, marth_glyph_move_main)
+        .status(End, WEAPON_MARTH_GLYPH_STATUS_KIND_ICESHARD, marth_glyph_move_end)
+        .game_acmd("game_move", marth_glyph_game_move, Default)
+        .effect_acmd("effect_move", marth_glyph_effect_move, Default)
         .install();
 }

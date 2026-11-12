@@ -6,7 +6,7 @@ pub mod statuspillar;
 pub mod statusburst;
 
 // Shared Pre for all statuses
-pub unsafe fn iceshard_init_settings(boma: *mut BattleObjectModuleAccessor) {
+pub unsafe fn glyph_init_settings(boma: *mut BattleObjectModuleAccessor) {
     StatusModule::init_settings(
         boma,
         smash::app::SituationKind(*SITUATION_KIND_AIR),

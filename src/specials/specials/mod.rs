@@ -131,11 +131,11 @@ unsafe extern "C" fn marth_game_specials1(agent: &mut L2CAgentBase) {
         } else {
             // Spawn iceshard, burst, or pillar
             let status = if WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE) == DUST_TYPE_FIRE {
-                WEAPON_MARTH_ICESHARD_STATUS_KIND_BURST
+                WEAPON_MARTH_GLYPH_STATUS_KIND_BURST
             } else if helper::get_glyph_type(boma) == GLYPH_TYPE_FLOOR {
-                WEAPON_MARTH_ICESHARD_STATUS_KIND_PILLAR
+                WEAPON_MARTH_GLYPH_STATUS_KIND_PILLAR
             } else {
-                WEAPON_MARTH_ICESHARD_STATUS_KIND_MOVE
+                WEAPON_MARTH_GLYPH_STATUS_KIND_ICESHARD
             };
             helper::change_status_glyph(boma, status);
         }
