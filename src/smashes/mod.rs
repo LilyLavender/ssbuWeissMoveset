@@ -84,7 +84,6 @@ unsafe extern "C" fn marth_effect_attacks4(agent: &mut L2CAgentBase) {
 // Attackhi4
 static mut icePosZ: [f32; 8] = [ATTACK_HI4_ICE_POS_Z_START; 8];
 static mut iceSize: [f32; 8] = [ATTACK_HI4_ICE_SIZE_START; 8];
-static mut icePosYmult: [f32; 8] = [ATTACK_HI4_ICE_POS_Y_MULT_START; 8];
 static mut iceHitboxSizeMult: [f32; 8] = [ATTACK_HI4_ICE_HITBOX_SIZE_MULT_START; 8];
 
 unsafe extern "C" fn marth_game_attackhi4(agent: &mut L2CAgentBase) {
@@ -92,7 +91,6 @@ unsafe extern "C" fn marth_game_attackhi4(agent: &mut L2CAgentBase) {
     if macros::is_excute(agent) {
         icePosZ[entry_id] = ATTACK_HI4_ICE_POS_Z_START;
         iceSize[entry_id] = ATTACK_HI4_ICE_SIZE_START;
-        icePosYmult[entry_id] = ATTACK_HI4_ICE_POS_Y_MULT_START;
         iceHitboxSizeMult[entry_id] = ATTACK_HI4_ICE_HITBOX_SIZE_MULT_START;
     }
     frame(agent.lua_state_agent, 6.0);
@@ -101,31 +99,33 @@ unsafe extern "C" fn marth_game_attackhi4(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 7.0);
     if macros::is_excute(agent) {
-        let facing = PostureModule::lr(agent.module_accessor);
-        macros::ATTACK(agent, 0, 0, Hash40::new("top"), 14.0, 98, 85, 0, 30, 7.5 * iceHitboxSizeMult[entry_id], 5.0, -2.0 * icePosYmult[entry_id], icePosZ[entry_id], Some(-5.0), Some(-2.0 * icePosYmult[entry_id]), Some(icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
-        macros::ATTACK(agent, 1, 0, Hash40::new("top"), 14.0, 82, 85, 0, 30, 7.5 * iceHitboxSizeMult[entry_id], 5.0, -2.0 * icePosYmult[entry_id], -icePosZ[entry_id], Some(-5.0), Some(-2.0 * icePosYmult[entry_id]), Some(-icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
-        macros::EFFECT(agent, Hash40::new("weiss_ice_sword_1_l"), Hash40::new("top"), 0, 6.0, -icePosZ[entry_id] * facing, 0.0, 0.0, 0.0, iceSize[entry_id], 0, 0, 0, 0, 0, 0, true);
-        macros::EFFECT(agent, Hash40::new("weiss_ice_sword_1_r"), Hash40::new("top"), 0, 6.0, icePosZ[entry_id] * facing, 0.0, 0.0, 0.0, iceSize[entry_id], 0, 0, 0, 0, 0, 0, true);
+        macros::ATTACK(agent, 0, 0, Hash40::new("top"), 16.5, 98, 89, 0, 47, 7.5 * iceHitboxSizeMult[entry_id], 5.0, -2.0 * ATTACK_HI4_ICE_POS_Y_MULT, icePosZ[entry_id], Some(-5.0), Some(-2.0 * ATTACK_HI4_ICE_POS_Y_MULT), Some(icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
+        macros::ATTACK(agent, 1, 0, Hash40::new("top"), 16.5, 82, 89, 0, 47, 7.5 * iceHitboxSizeMult[entry_id], 5.0, -2.0 * ATTACK_HI4_ICE_POS_Y_MULT, -icePosZ[entry_id], Some(-5.0), Some(-2.0 * ATTACK_HI4_ICE_POS_Y_MULT), Some(-icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
+        for side in [-1.0, 1.0] {
+            let turn = if side > 0.0 { 0.0 } else { 180.0 };
+            macros::EFFECT(agent, Hash40::new("weiss_pillar_shot"), Hash40::new("top"), icePosZ[entry_id] * side, 0, 0, -80.0, turn, 0, 1.4 * iceSize[entry_id], 0, 0, 0, 0, 0, 0, false);
+            macros::EFFECT(agent, Hash40::new("weiss_pillar_freeze"), Hash40::new("top"), icePosZ[entry_id] * side, 0, 0, 0, 0, 0, 0.8 * iceSize[entry_id], 0, 0, 0, 0, 0, 0, false);
+        }
     }
     frame(agent.lua_state_agent, 8.0);
     if macros::is_excute(agent) {
-        macros::ATTACK(agent, 0, 0, Hash40::new("top"), 14.0, 98, 85, 0, 30, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 1.0 * icePosYmult[entry_id], icePosZ[entry_id], Some(-5.0), Some(1.0 * icePosYmult[entry_id]), Some(icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
-        macros::ATTACK(agent, 1, 0, Hash40::new("top"), 14.0, 82, 85, 0, 30, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 1.0 * icePosYmult[entry_id], -icePosZ[entry_id], Some(-5.0), Some(1.0 * icePosYmult[entry_id]), Some(-icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
+        macros::ATTACK(agent, 0, 0, Hash40::new("top"), 16.5, 98, 89, 0, 47, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 1.0 * ATTACK_HI4_ICE_POS_Y_MULT, icePosZ[entry_id], Some(-5.0), Some(1.0 * ATTACK_HI4_ICE_POS_Y_MULT), Some(icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
+        macros::ATTACK(agent, 1, 0, Hash40::new("top"), 16.5, 82, 89, 0, 47, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 1.0 * ATTACK_HI4_ICE_POS_Y_MULT, -icePosZ[entry_id], Some(-5.0), Some(1.0 * ATTACK_HI4_ICE_POS_Y_MULT), Some(-icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
     }
     frame(agent.lua_state_agent, 9.0);
     if macros::is_excute(agent) {
-        macros::ATTACK(agent, 0, 0, Hash40::new("top"), 14.0, 98, 85, 0, 30, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 4.0 * icePosYmult[entry_id], icePosZ[entry_id], Some(-5.0), Some(4.0 * icePosYmult[entry_id]), Some(icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
-        macros::ATTACK(agent, 1, 0, Hash40::new("top"), 14.0, 82, 85, 0, 30, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 4.0 * icePosYmult[entry_id], -icePosZ[entry_id], Some(-5.0), Some(4.0 * icePosYmult[entry_id]), Some(-icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
+        macros::ATTACK(agent, 0, 0, Hash40::new("top"), 16.5, 98, 89, 0, 47, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 4.0 * ATTACK_HI4_ICE_POS_Y_MULT, icePosZ[entry_id], Some(-5.0), Some(4.0 * ATTACK_HI4_ICE_POS_Y_MULT), Some(icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
+        macros::ATTACK(agent, 1, 0, Hash40::new("top"), 16.5, 82, 89, 0, 47, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 4.0 * ATTACK_HI4_ICE_POS_Y_MULT, -icePosZ[entry_id], Some(-5.0), Some(4.0 * ATTACK_HI4_ICE_POS_Y_MULT), Some(-icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
     }
     frame(agent.lua_state_agent, 10.0);
     if macros::is_excute(agent) {
-        macros::ATTACK(agent, 0, 0, Hash40::new("top"), 14.0, 98, 85, 0, 30, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 6.0 * icePosYmult[entry_id], icePosZ[entry_id], Some(-5.0), Some(6.0 * icePosYmult[entry_id]), Some(icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
-        macros::ATTACK(agent, 1, 0, Hash40::new("top"), 14.0, 82, 85, 0, 30, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 6.0 * icePosYmult[entry_id], -icePosZ[entry_id], Some(-5.0), Some(6.0 * icePosYmult[entry_id]), Some(-icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
+        macros::ATTACK(agent, 0, 0, Hash40::new("top"), 16.5, 98, 89, 0, 47, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 6.0 * ATTACK_HI4_ICE_POS_Y_MULT, icePosZ[entry_id], Some(-5.0), Some(6.0 * ATTACK_HI4_ICE_POS_Y_MULT), Some(icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
+        macros::ATTACK(agent, 1, 0, Hash40::new("top"), 16.5, 82, 89, 0, 47, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 6.0 * ATTACK_HI4_ICE_POS_Y_MULT, -icePosZ[entry_id], Some(-5.0), Some(6.0 * ATTACK_HI4_ICE_POS_Y_MULT), Some(-icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
     }
     frame(agent.lua_state_agent, 11.0);
     if macros::is_excute(agent) {
-        macros::ATTACK(agent, 0, 0, Hash40::new("top"), 14.0, 98, 85, 0, 30, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 10.0 * icePosYmult[entry_id], icePosZ[entry_id], Some(-5.0), Some(10.0 * icePosYmult[entry_id]), Some(icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
-        macros::ATTACK(agent, 1, 0, Hash40::new("top"), 14.0, 82, 85, 0, 30, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 10.0 * icePosYmult[entry_id], -icePosZ[entry_id], Some(-5.0), Some(10.0 * icePosYmult[entry_id]), Some(-icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
+        macros::ATTACK(agent, 0, 0, Hash40::new("top"), 16.5, 98, 89, 0, 47, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 10.0 * ATTACK_HI4_ICE_POS_Y_MULT, icePosZ[entry_id], Some(-5.0), Some(10.0 * ATTACK_HI4_ICE_POS_Y_MULT), Some(icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
+        macros::ATTACK(agent, 1, 0, Hash40::new("top"), 16.5, 82, 89, 0, 47, 7.5 * iceHitboxSizeMult[entry_id], 5.0, 10.0 * ATTACK_HI4_ICE_POS_Y_MULT, -icePosZ[entry_id], Some(-5.0), Some(10.0 * ATTACK_HI4_ICE_POS_Y_MULT), Some(-icePosZ[entry_id]), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
     }
     frame(agent.lua_state_agent, 15.0);
     if macros::is_excute(agent) {
@@ -138,9 +138,8 @@ unsafe extern "C" fn marth_game_attackhi4charge(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     for _ in 0..ATTACK_HI4_CHARGE_FRAMES {
         if macros::is_excute(agent) {
-            icePosZ[entry_id] = icePosZ[entry_id] - ATTACK_HI4_CHARGE_POS_Z_STEP;
+            icePosZ[entry_id] = icePosZ[entry_id] + ATTACK_HI4_CHARGE_POS_Z_STEP;
             iceSize[entry_id] = iceSize[entry_id] + ATTACK_HI4_CHARGE_SIZE_STEP;
-            icePosYmult[entry_id] = icePosYmult[entry_id] + ATTACK_HI4_CHARGE_POS_Y_MULT_STEP;
             iceHitboxSizeMult[entry_id] = iceHitboxSizeMult[entry_id] + ATTACK_HI4_CHARGE_HITBOX_SIZE_MULT_STEP;
         }
         wait(agent.lua_state_agent, 1.0);

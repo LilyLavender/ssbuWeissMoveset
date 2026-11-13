@@ -68,10 +68,9 @@ unsafe extern "C" fn marth_effect_attack12(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 19.0);
     if macros::is_excute(agent) {
-        macros::EFFECT_FOLLOW_FLIP(agent, Hash40::new("sys_attack_speedline"), Hash40::new("sys_attack_speedline"), Hash40::new("top"), 4, 14, 12, 75, -12, 0, 0.46, true, *EF_FLIP_YZ);
-        macros::LAST_EFFECT_SET_RATE(agent, 0.8);
+        macros::EFFECT_FOLLOW_FLIP(agent, Hash40::new("sys_attack_arc_b"), Hash40::new("sys_attack_arc_b"), Hash40::new("top"), 0, 8, 5, -3, -11, -113, 0.6, true, *EF_FLIP_YZ);
+        macros::LAST_EFFECT_SET_RATE(agent, 1.3);
     }
-
 }
 
 unsafe extern "C" fn marth_sound_attack12(agent: &mut L2CAgentBase) {
@@ -98,6 +97,7 @@ unsafe extern "C" fn marth_effect_attack13(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 8.0);
     if macros::is_excute(agent) {
         macros::EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 4, 9, 12, 2, -12, 0, 0.5, true);
+        macros::EFFECT(agent, Hash40::new("marth_breaker_sting"), Hash40::new("sword1"), 0, 0.5, 10, -5, 0, 0, 0.3, 0, 0, 0, 0, 0, 0, true);
     }
 }
 
@@ -349,6 +349,48 @@ unsafe extern "C" fn marth_effect_downattackd(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn marth_effect_entryl(agent: &mut L2CAgentBase) {
+    if macros::is_excute(agent) {
+        macros::EFFECT(agent, Hash40::new("marth_entry"), Hash40::new("top"), 0, 0, 0, 0, 270, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        helper::entry_glyph_on(agent.module_accessor);
+        macros::FLASH(agent, 0.8, 0.8, 0.5, 0.8);
+        macros::BURN_COLOR(agent, 2.6, 2.6, 0.85, 0.9);
+        ColorBlendModule::set_disable_camera_depth_influence(agent.module_accessor, true);
+    }
+    wait(agent.lua_state_agent, 1.0);
+    if macros::is_excute(agent) {
+        macros::FLASH_FRM(agent, 35, 0.8, 0.8, 0.4, 0);
+        macros::BURN_COLOR_FRAME(agent, 35, 2.6, 2.6, 0.85, 0);
+    }
+    wait(agent.lua_state_agent, 35.0);
+    if macros::is_excute(agent) {
+        macros::COL_NORMAL(agent);
+        macros::BURN_COLOR_NORMAL(agent);
+        ColorBlendModule::set_disable_camera_depth_influence(agent.module_accessor, false);
+    }
+}
+
+unsafe extern "C" fn marth_effect_entryr(agent: &mut L2CAgentBase) {
+    if macros::is_excute(agent) {
+        macros::EFFECT(agent, Hash40::new("marth_entry"), Hash40::new("top"), 0, 0, 0, 0, 90, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        helper::entry_glyph_on(agent.module_accessor);
+        macros::FLASH(agent, 0.8, 0.8, 0.5, 0.8);
+        macros::BURN_COLOR(agent, 2.6, 2.6, 0.85, 0.9);
+        ColorBlendModule::set_disable_camera_depth_influence(agent.module_accessor, true);
+    }
+    wait(agent.lua_state_agent, 1.0);
+    if macros::is_excute(agent) {
+        macros::FLASH_FRM(agent, 35, 0.8, 0.8, 0.4, 0);
+        macros::BURN_COLOR_FRAME(agent, 40, 2.6, 2.6, 0.85, 0);
+    }
+    wait(agent.lua_state_agent, 35.0);
+    if macros::is_excute(agent) {
+        macros::COL_NORMAL(agent);
+        macros::BURN_COLOR_NORMAL(agent);
+        ColorBlendModule::set_disable_camera_depth_influence(agent.module_accessor, false);
+    }
+}
+
 pub fn install() {
     Agent::new("marth")
         .set_costume(marked_costumes())
@@ -376,5 +418,7 @@ pub fn install() {
         .effect_acmd("effect_cliffattack", marth_effect_cliffattack, Default)
         .effect_acmd("effect_downattacku", marth_effect_downattacku, Default)
         .effect_acmd("effect_downattackd", marth_effect_downattackd, Default)
+        .effect_acmd("effect_entryl", marth_effect_entryl, Default)
+        .effect_acmd("effect_entryr", marth_effect_entryr, Default)
         .install();
 }

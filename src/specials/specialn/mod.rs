@@ -84,6 +84,7 @@ unsafe extern "C" fn marth_specialn_pre(fighter: &mut L2CFighterCommon) -> L2CVa
 unsafe extern "C" fn marth_specialn_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     let selected_dust = WorkModule::get_int(fighter.module_accessor, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
     if selected_dust != DUST_TYPE_NORMAL {
+        helper::entry_glyph_on(fighter.module_accessor);
         macros::EFFECT(fighter, Hash40::new("marth_entry"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
     }
     WorkModule::set_int(fighter.module_accessor, DUST_TYPE_NORMAL, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
@@ -146,8 +147,13 @@ unsafe extern "C" fn marth_game_specialn(agent: &mut L2CAgentBase) {
             let facing = PostureModule::lr(agent.module_accessor);
             macros::ATTACK(agent, 0, 0, Hash40::new("top"), 15.2, 98, 85, 0, 30, 10.0, 5.0, 0.0, 16.0, Some(-5.0), Some(-20.0), Some(16.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_ice"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
             macros::ATTACK(agent, 1, 0, Hash40::new("top"), 15.2, 82, 85, 0, 30, 10.0, 5.0, 0.0, -16.0, Some(-5.0), Some(-20.0), Some(-16.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_ice"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
-            macros::EFFECT(agent, Hash40::new("weiss_ice_sword_2_l"), Hash40::new("top"), 0, 10.0, -16.0 * facing, 0.0, 0.0, 0.0, 1.8, 0, 0, 0, 0, 0, 0, true);
-            macros::EFFECT(agent, Hash40::new("weiss_ice_sword_2_r"), Hash40::new("top"), 0, 10.0, 16.0 * facing, 0.0, 0.0, 0.0, 1.8, 0, 0, 0, 0, 0, 0, true);
+            for side in [-1.0, 1.0] {
+                let turn = if side > 0.0 { 0.0 } else { 180.0 };
+                macros::EFFECT(agent, Hash40::new("weiss_pillar_shot"), Hash40::new("top"), 16.0 * side, 0, 0, -80.0, turn, 0, 2.0, 0, 0, 0, 0, 0, 0, false);
+                macros::EFFECT(agent, Hash40::new("weiss_pillar_freeze"), Hash40::new("top"), 16.0 * side, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
+            }
+            macros::EFFECT(agent, Hash40::new("weiss_pillar_shot"), Hash40::new("top"), 0, 0, -16.0, -80.0, 90.0 * facing, 0, 2.6, 0, 0, 0, 0, 0, 0, false);
+            macros::EFFECT(agent, Hash40::new("weiss_pillar_freeze"), Hash40::new("top"), 0, 0, -16.0, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, false);
             macros::PLAY_SE(agent, Hash40::new("se_common_frieze_ll"));
         }
         frame(agent.lua_state_agent, 12.0);

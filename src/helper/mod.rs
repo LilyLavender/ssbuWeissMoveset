@@ -67,3 +67,50 @@ pub unsafe fn sword_flake_on(agent: &mut L2CAgentBase) {
 pub unsafe fn sword_flake_off(agent: &mut L2CAgentBase) {
     macros::EFFECT_OFF_KIND(agent, Hash40::new("weiss_sword_flake"), false, true);
 }
+
+// Toggle entry glyph
+pub unsafe fn entry_glyph_on(boma: *mut BattleObjectModuleAccessor) {
+    entry_glyph_off(boma);
+    let pos = Vector3f { x: 0.0, y: ENTRY_GLYPH_Y, z: 0.0 };
+    let rot = Vector3f { x: 90.0, y: 0.0, z: 0.0 };
+    let base = EffectModule::req_follow(boma, Hash40::new("weiss_glyph"), Hash40::new("top"), &pos, &rot, ENTRY_GLYPH_SIZE, true, 0, 0, 0, 0, 0, false, false);
+    let add = EffectModule::req_follow(boma, Hash40::new("weiss_glyph_add"), Hash40::new("top"), &pos, &rot, ENTRY_GLYPH_SIZE, true, 0, 0, 0, 0, 0, false, false);
+    WorkModule::set_int(boma, base as i32, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_ENTRY_GLYPH_HANDLE_BASE);
+    WorkModule::set_int(boma, add as i32, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_ENTRY_GLYPH_HANDLE_ADD);
+    WorkModule::set_int(boma, 0, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_ENTRY_GLYPH_FRAME);
+}
+pub unsafe fn entry_glyph_off(boma: *mut BattleObjectModuleAccessor) {
+    for handle_id in [FIGHTER_MARTH_INSTANCE_WORK_ID_INT_ENTRY_GLYPH_HANDLE_BASE, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_ENTRY_GLYPH_HANDLE_ADD] {
+        let handle = WorkModule::get_int(boma, handle_id);
+        if handle != 0 {
+            EffectModule::kill(boma, handle as u32, false, true);
+            WorkModule::set_int(boma, 0, handle_id);
+        }
+    }
+}
+
+// Entry glyph frame
+pub unsafe fn entry_glyph_tick(boma: *mut BattleObjectModuleAccessor) {
+    if WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_ENTRY_GLYPH_HANDLE_BASE) == 0 {
+        return;
+    }
+
+    // Advance frame & toggle off
+    WorkModule::inc_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_ENTRY_GLYPH_FRAME);
+    let frame = WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_ENTRY_GLYPH_FRAME);
+    if frame >= ENTRY_GLYPH_FRAMES {
+        entry_glyph_off(boma);
+        return;
+    }
+
+    // Spin glyph layers
+    for (handle_id, speed) in [
+        (FIGHTER_MARTH_INSTANCE_WORK_ID_INT_ENTRY_GLYPH_HANDLE_BASE, 1.0),
+        (FIGHTER_MARTH_INSTANCE_WORK_ID_INT_ENTRY_GLYPH_HANDLE_ADD, -1.0)
+    ] {
+        let handle = WorkModule::get_int(boma, handle_id);
+        if handle != 0 {
+            EffectModule::set_rot(boma, handle as u32, &Vector3f { x: 90.0, y: (frame as f32 * speed) % 360.0, z: 0.0 });
+        }
+    }
+}

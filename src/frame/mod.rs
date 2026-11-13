@@ -37,6 +37,9 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
         helper::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_TILT));
     }
 
+    // Handle entry glyph
+    helper::entry_glyph_tick(boma);
+
     // Down b wheel follows
     specials::speciallw::wheel_follow_tick(boma);
     specials::speciallw::wheel_linger_tick(boma);
@@ -52,6 +55,7 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
     if perc_select + DUST_REMOVE_DAMAGE_TAKEN <= DamageModule::damage(boma, 0) {
         WorkModule::set_int(boma, DUST_TYPE_NORMAL, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
         WorkModule::set_float(boma, DUST_PERCENT_AT_SELECTION_NONE, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_PERCENTAGE_AT_SELECTION);
+        helper::entry_glyph_on(boma);
         macros::EFFECT(fighter, Hash40::new("marth_entry"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
     }
 

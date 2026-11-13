@@ -49,7 +49,7 @@ unsafe extern "C" fn marth_glyph_main(weapon: &mut L2CWeaponCommon) -> L2CValue 
 }
 
 // True if glyph is floor, false if ground
-unsafe fn glyph_is_floor(boma: *mut BattleObjectModuleAccessor) -> bool {
+pub unsafe fn glyph_is_floor(boma: *mut BattleObjectModuleAccessor) -> bool {
     WorkModule::get_int(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_GLYPH_TYPE) == GLYPH_TYPE_FLOOR
 }
 

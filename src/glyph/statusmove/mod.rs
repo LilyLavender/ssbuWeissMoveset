@@ -143,7 +143,7 @@ unsafe extern "C" fn marth_glyph_game_move(agent: &mut L2CAgentBase) {
 
 unsafe extern "C" fn marth_glyph_effect_move(agent: &mut L2CAgentBase) {
     if macros::is_excute(agent) {
-        macros::EFFECT_FOLLOW(agent, Hash40::new("weiss_ice_shard"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, true);
+        macros::EFFECT_FOLLOW(agent, Hash40::new("weiss_ice_shard"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 3.0, true);
         macros::LAST_EFFECT_SET_RATE(agent, 0.9);
     }
 }
