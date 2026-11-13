@@ -66,7 +66,6 @@ unsafe extern "C" fn marth_specialhi_main_loop(fighter: &mut L2CFighterCommon) -
     if teleport_end {
         GroundModule::set_passable_check(boma, true);
         GroundModule::set_collidable(boma, true);
-        JostleModule::set_status(boma, true);
         WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_HI_GLYPH_TELEPORT_END);
     }
 
@@ -142,10 +141,20 @@ unsafe extern "C" fn marth_specialhi_main_loop(fighter: &mut L2CFighterCommon) -
         EffectModule::req_follow(boma, Hash40::new("weiss_rush"), Hash40::new("top"), &streak_pos, &streak_rot, 1.0, true, 0, 0, 0, 0, 0, false, false);
         EffectModule::req_follow(boma, Hash40::new("weiss_lance_attack"), Hash40::new("top"), &streak_pos, &lance_rot, 1.0, true, 0, 0, 0, 0, 0, false, false);
 
-        // Hitboxes
+    }
+
+    // Hitboxes
+    if status_frame == SPECIAL_HI_STARTUP_FRAMES {
         AttackModule::clear_all(boma);
         macros::ATTACK(fighter, 0, 0, Hash40::new("sword1"), 12.0, 75, 82, 0, 65, 4.0, 0.0, 0.0, 0.0, Some(0.0), Some(0.0), Some(8.2), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_sting"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_CUTUP, *ATTACK_REGION_SWORD);
         macros::ATTACK(fighter, 1, 0, Hash40::new("top"), 12.0, 75, 82, 0, 65, 4.5, 0.0, 7.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_sting"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_CUTUP, *ATTACK_REGION_SWORD);
+    } else if status_frame > SPECIAL_HI_STARTUP_FRAMES 
+    && status_frame < travel_end
+    && (status_frame - SPECIAL_HI_STARTUP_FRAMES) % SPECIAL_HI_HIT_STAGE_FRAMES == 0.0 {
+        let travel_t = ((status_frame - SPECIAL_HI_STARTUP_FRAMES) / (SPECIAL_HI_TRAVEL_FRAMES - 1.0)).clamp(0.0, 1.0);
+        let damage = 12.0 * (1.0 - SPECIAL_HI_HIT_DECAY * travel_t);
+        AttackModule::set_power(boma, 0, damage, false);
+        AttackModule::set_power(boma, 1, damage, false);
     }
 
     // Wind-down

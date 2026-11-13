@@ -9,7 +9,8 @@ unsafe extern "C" fn marth_glyph_burst_main(weapon: &mut L2CWeaponCommon) -> L2C
     let boma = weapon.module_accessor;
     WorkModule::set_int(boma, 0, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_FRAME);
     MotionModule::change_motion(boma, Hash40::new("glyph"), 0.0, 1.0, false, 0.0, false, false);
-    if statusglyph::glyph_is_floor(boma) {
+    if statusglyph::glyph_is_floor(boma)
+    && statusglyph::glyph_slope_deg(boma).abs() <= GLYPH_SLOPE_FLAT_DEG {
         macros::EFFECT(weapon, Hash40::new("sys_bomb_b"), Hash40::new("top"), 0, 2, 0, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, false);
     } else {
         macros::EFFECT(weapon, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 4, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);

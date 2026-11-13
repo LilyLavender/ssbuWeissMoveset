@@ -114,3 +114,20 @@ pub unsafe fn entry_glyph_tick(boma: *mut BattleObjectModuleAccessor) {
         }
     }
 }
+
+// Location of ray hit
+pub unsafe fn ray_hit(boma: *mut BattleObjectModuleAccessor, start: &Vector2f, ray: &Vector2f) -> Option<Vector2f> {
+    let mut out = RayOut { v: Vector2f { x: 0.0, y: 0.0 }, _pad: [0.0; 2] };
+    if GroundModule::ray_check_hit_pos(boma, start, ray, &mut out.v, true) {
+        Some(out.v)
+    } else {
+        None
+    }
+}
+
+// fixes an annoying crash
+#[repr(C, align(16))]
+struct RayOut {
+    v: Vector2f,
+    _pad: [f32; 2],
+}

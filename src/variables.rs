@@ -76,6 +76,8 @@ pub const SPECIAL_HI_END_ANIM_FRAMES: f32 = 20.0;   // Frames of the end animati
 pub const SPECIAL_HI_ANGLE: f32 = 70.0;             // Travel angle by default
 pub const SPECIAL_HI_STICK_ANGLE: f32 = 20.0;       // Max degrees the stick can affect the angle
 pub const SPECIAL_HI_STICK_DEADZONE: f32 = 0.3;     // Stick x requirement for angling
+pub const SPECIAL_HI_HIT_STAGE_FRAMES: f32 = 5.0;   // Frames between each lunge weakening step
+pub const SPECIAL_HI_HIT_DECAY: f32 = 0.5;          // Pct of lunge's damage lost by the end
 // Down special
 pub const SPECIAL_LW_WHEEL_FRAME: f32 = 10.0;           // Frame motion freezes on while selecting
 pub const SPECIAL_LW_WHEEL_RADIUS: f32 = 13.0;          // Distance of icons from the center
@@ -98,6 +100,10 @@ pub const GLYPH_OFFSET_X: f32 = 24.0;                   // Glyph spawn distance 
 pub const GLYPH_OFFSET_Y: f32 = 26.0;                   // Glyph spawn distance offset y
 pub const GLYPH_FLOOR_RAY_LENGTH: f32 = 60.0;           // Length of raycheck to place floor glyph
 pub const GLYPH_FLOOR_Y_OFFSET: f32 = 0.3;              // Floor glyph height above floor
+pub const GLYPH_SLOPE_SAMPLE_X: f32 = 5.0;              // Distance on either side of the slope to sample
+pub const GLYPH_SLOPE_MAX_DEG: f32 = 40.0;              // Steepest slope a floor glyph can place on
+pub const GLYPH_SLOPE_LEDGE_DROP: f32 = 10.0;           // How far off the floor to ignore
+pub const GLYPH_SLOPE_FLAT_DEG: f32 = 5.0;              // Floor glyph slope this far off of flat count as flat for burst
 pub const GLYPH_AIR_YAW: f32 = 65.0;                    // Degrees from camera to fighter glyph's effect faces (0 = camera, 90 = fighter)
 pub const GLYPH_AIR_SIZE: f32 = 0.6;                    // Size of aerial glyph's effect
 pub const GLYPH_FLOOR_SIZE: f32 = 0.7;                  // Size of floor glyph's effect
@@ -108,7 +114,8 @@ pub const PILLAR_LIFE_FRAMES: i32 = 24;                 // Life (pillar)
 pub const BURST_LIFE_FRAMES: i32 = 20;                  // Life (burst)
 pub const ICESHARD_HOMING_SPEED: f32 = 4.0;             // Iceshard movement speed
 pub const ICESHARD_LIFE_FRAMES: i32 = 60;               // Life (iceshard)
-pub const ICESHARD_TARGET_SEARCH_RANGE: f32 = 100.0;    // Max distance for targetting
+pub const ICESHARD_TARGET_SEARCH_RANGE: f32 = 120.0;    // Max distance for targetting
+pub const ICESHARD_SURFACE_LOOKAHEAD: f32 = 1.5;        // Frames of travel the iceshard checks ahead for shattering
 
 // Params
 pub const PARAM_ATTACK_COMBO_MAX: i32 = 3;

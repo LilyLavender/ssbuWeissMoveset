@@ -11,11 +11,40 @@ unsafe extern "C" fn marth_glyph_pre(weapon: &mut L2CWeaponCommon) -> L2CValue {
     pos.x += GLYPH_OFFSET_X * lr;
     pos.y += GLYPH_OFFSET_Y;
     if glyph_type == GLYPH_TYPE_FLOOR {
+        // Raycheck. If misses, sets type to air
         let ray_start = Vector2f { x: pos.x, y: pos.y };
         let ray = Vector2f { x: 0.0, y: -GLYPH_FLOOR_RAY_LENGTH };
-        let mut hit = Vector2f { x: 0.0, y: 0.0 };
-        if GroundModule::ray_check_hit_pos(owner_boma, &ray_start, &ray, &mut hit, true) {
-            pos.y = hit.y + GLYPH_FLOOR_Y_OFFSET;
+        if let Some(hit) = helper::ray_hit(owner_boma, &ray_start, &ray) {
+            // Calculate whether glyph is able to be placed w/ additional raychecks
+            let max_rise = GLYPH_SLOPE_SAMPLE_X * GLYPH_SLOPE_MAX_DEG.to_radians().tan();
+            let mut side_y = [None, None];
+            let mut too_steep = false;
+            for (i, side) in [-1.0, 1.0].iter().enumerate() {
+                let side_start = Vector2f { x: ray_start.x + GLYPH_SLOPE_SAMPLE_X * side, y: ray_start.y };
+                if let Some(side_hit) = helper::ray_hit(owner_boma, &side_start, &ray) {
+                    let rise = (side_hit.y - hit.y).abs();
+                    if rise <= max_rise {
+                        side_y[i] = Some(side_hit.y);
+                    } else if rise < GLYPH_SLOPE_LEDGE_DROP {
+                        too_steep = true;
+                    }
+                }
+            }
+
+            if too_steep {
+                // Too steep, make air
+                glyph_type = GLYPH_TYPE_AIR;
+            } else {
+                // Not too steep, calc & set slope
+                pos.y = hit.y + GLYPH_FLOOR_Y_OFFSET;
+                let slope = match side_y {
+                    [Some(left), Some(right)] => (right - left).atan2(2.0 * GLYPH_SLOPE_SAMPLE_X),
+                    [Some(left), None] => (hit.y - left).atan2(GLYPH_SLOPE_SAMPLE_X),
+                    [None, Some(right)] => (right - hit.y).atan2(GLYPH_SLOPE_SAMPLE_X),
+                    [None, None] => 0.0,
+                };
+                WorkModule::set_int(owner_boma, (slope.to_degrees() * 100.0) as i32, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_GLYPH_SLOPE_CDEG);
+            }
         } else {
             glyph_type = GLYPH_TYPE_AIR;
         }
@@ -53,10 +82,18 @@ pub unsafe fn glyph_is_floor(boma: *mut BattleObjectModuleAccessor) -> bool {
     WorkModule::get_int(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_GLYPH_TYPE) == GLYPH_TYPE_FLOOR
 }
 
+// Slope of the floor glyph sits on
+pub unsafe fn glyph_slope_deg(boma: *mut BattleObjectModuleAccessor) -> f32 {
+    if !glyph_is_floor(boma) {
+        return 0.0;
+    }
+    WorkModule::get_int(helper::get_owner_boma(boma), FIGHTER_MARTH_INSTANCE_WORK_ID_INT_GLYPH_SLOPE_CDEG) as f32 / 100.0
+}
+
 // Return vector to rotate glyph layer by given angle
 unsafe fn glyph_layer_rot(boma: *mut BattleObjectModuleAccessor, spin: f32) -> Vector3f {
     if glyph_is_floor(boma) {
-        return Vector3f { x: 90.0, y: spin, z: 0.0 };
+        return Vector3f { x: 90.0, y: spin, z: glyph_slope_deg(boma) };
     }
     // 🫩
     let (sy, cy) = (GLYPH_AIR_YAW * PostureModule::lr(boma)).to_radians().sin_cos();

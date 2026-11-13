@@ -211,6 +211,8 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
             let new_pos = Vector3f { x: (*pos).x, y: (*pos).y - SPECIAL_LW_GLYPH_TELEPORT_DROP, z: (*pos).z };
             PostureModule::set_pos(boma, &new_pos);
             helper::kill_glyph(boma);
+            helper::entry_glyph_on(boma);
+            SoundModule::play_se(boma, Hash40::new("se_marth_appear01"), true, false, false, false, smash::app::enSEType(0));
         }
         WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_GLYPH_TELEPORT);
         WorkModule::on_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_GLYPH_TELEPORT_END);
@@ -377,7 +379,15 @@ unsafe extern "C" fn marth_game_specialairlw(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn marth_effect_specialairlw(_agent: &mut L2CAgentBase) {
+unsafe extern "C" fn marth_effect_specialairlw(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 16.0);
+    if macros::is_excute(agent) {
+        macros::EFFECT_FOLLOW(agent, Hash40::new("weiss_dive"), Hash40::new("top"), 0, 0, 0, 80, 0, 0, 0.9, true);
+    }
+    frame(agent.lua_state_agent, 50.0);
+    if macros::is_excute(agent) {
+        macros::EFFECT_OFF_KIND(agent, Hash40::new("weiss_dive"), false, true);
+    }
 }
 
 unsafe extern "C" fn marth_speciallw_hit_main(fighter: &mut L2CFighterCommon) -> L2CValue {
@@ -433,6 +443,11 @@ unsafe extern "C" fn marth_sound_specialairlw(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 11.0);
     if macros::is_excute(agent) {
         macros::PLAY_SE(agent, Hash40::new("se_common_sword_swing_m"));
+    }
+    frame(agent.lua_state_agent, 14.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("vc_marth_attack03"));
+        macros::PLAY_SE(agent, Hash40::new("se_marth_special_h01"));
     }
 }
 

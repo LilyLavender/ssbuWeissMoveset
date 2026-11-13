@@ -18,25 +18,15 @@ unsafe extern "C" fn marth_glyph_move_pre(weapon: &mut L2CWeaponCommon) -> L2CVa
 
 unsafe extern "C" fn marth_glyph_move_main(weapon: &mut L2CWeaponCommon) -> L2CValue {
     let boma = weapon.module_accessor;
-    // Get closest player boma
-    let d_boma = get_boma_of_closest_player_front_close((*(boma)).battle_object_id as usize);
-    
-    // No close players, kill
-    if d_boma.is_null() {
-        notify_event_msc_cmd!(weapon, Hash40::new("wn_msc_cmd_self_wn_remove"));
-        return 1.into();
-    }
-
-    // Get positions
-    let w_pos_x = PostureModule::pos_x(boma);
-    let w_pos_y = PostureModule::pos_y(boma);
-    let d_pos_x = PostureModule::pos_x(d_boma);
-    let d_pox_y = PostureModule::pos_y(d_boma) + (WorkModule::get_param_float(d_boma, hash40("height"), 0) / 2.0);
-
-    // Compute x and y components to be added to new speed
-    let c = ((w_pos_x - d_pos_x).powf(2.0) + (w_pos_y - d_pox_y).powf(2.0)).powf(0.5);
-    let speed_x = (d_pos_x - w_pos_x) / c * ICESHARD_HOMING_SPEED;
-    let speed_y = (d_pox_y - w_pos_y) / c * ICESHARD_HOMING_SPEED;
+    // Find nearest player and aim at them, otherwise go straight forward
+    // todo maybe have it not track through walls...
+    let (speed_x, speed_y) = match find_shard_target(boma) {
+        Some((dx, dy)) => {
+            let c = (dx * dx + dy * dy).sqrt();
+            (dx / c * ICESHARD_HOMING_SPEED, dy / c * ICESHARD_HOMING_SPEED)
+        }
+        None => (PostureModule::lr(boma) * ICESHARD_HOMING_SPEED, 0.0),
+    };
 
     // Set speed
     sv_kinetic_energy!(set_speed, weapon, *WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, speed_x, speed_y);
@@ -58,70 +48,61 @@ unsafe extern "C" fn marth_glyph_move_substatus(weapon: &mut L2CWeaponCommon) {
 }
 
 unsafe extern "C" fn marth_glyph_move_main_loop(weapon: &mut L2CWeaponCommon) -> L2CValue {
-    let life = WorkModule::get_int(weapon.module_accessor, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_LIFE);
-    let is_touch = GroundModule::is_touch(weapon.module_accessor, *GROUND_TOUCH_FLAG_ALL as u32);
-    if life <= 0 || is_touch {
+    let boma = weapon.module_accessor;
+    
+    // Calculate ray to check
+    let pos = Vector2f { x: PostureModule::pos_x(boma), y: PostureModule::pos_y(boma) };
+    let ray = Vector2f {
+        x: KineticModule::get_sum_speed_x(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN) * ICESHARD_SURFACE_LOOKAHEAD,
+        y: KineticModule::get_sum_speed_y(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN) * ICESHARD_SURFACE_LOOKAHEAD,
+    };
+
+    // Get surface from raycheck
+    let surface = helper::ray_hit(helper::get_owner_boma(boma), &pos, &ray);
+    
+    // If surface found, kill
+    if let Some(hit) = surface {
+        let burst_pos = Vector3f { x: hit.x, y: hit.y, z: 0.0 };
+        let burst_rot = Vector3f { x: 0.0, y: 0.0, z: 0.0 };
+        EffectModule::req(boma, Hash40::new("weiss_pillar_freeze"), &burst_pos, &burst_rot, 0.6, 0, -1, false, 0);
+    }
+    if surface.is_some() || WorkModule::get_int(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_LIFE) <= 0 {
         notify_event_msc_cmd!(weapon, Hash40::new("wn_msc_cmd_self_wn_remove"));
     }
     0.into()
 }
 
-// Helper function to 🫠
-unsafe extern "C" fn get_boma_of_closest_player_front_close(actor_id: usize) -> *mut smash::app::BattleObjectModuleAccessor {
-    // Decs
-    struct BomaData {
-        boma: *mut smash::app::BattleObjectModuleAccessor,
-        x_pos: f32,
-        y_pos: f32,
-        distance: f32,
-    }
-    let fighter_num = lua_bind::FighterManager::total_fighter_num(singletons::FighterManager());
-    let mut bomas: Vec<BomaData> = Vec::with_capacity(fighter_num as usize);
-
-    // Init
-    for i in 0..fighter_num {
-        let boma = sv_battle_object::module_accessor(Fighter::get_id_from_entry_id(i));
-        let x_pos = PostureModule::pos_x(boma);
-        let y_pos = PostureModule::pos_y(boma);
-        bomas.push(BomaData {
-            boma,
-            x_pos,
-            y_pos,
-            distance: -1.0,
-        });
-    }
-
-    // Get actor info
-    let actor_boma = sv_battle_object::module_accessor(actor_id as u32);
-    let actor_x = PostureModule::pos_x(actor_boma);
-    let actor_y = PostureModule::pos_y(actor_boma);
-    let facing = PostureModule::lr(actor_boma);
-
-    // Calculate distances
-    let actor_is_weapon = utility::get_category(&mut *actor_boma) == *BATTLE_OBJECT_CATEGORY_WEAPON;
-    let owner_id = if actor_is_weapon { WorkModule::get_int(actor_boma, *WEAPON_INSTANCE_WORK_ID_INT_LINK_OWNER) as u32 } else { 0 };
-    for curr in bomas.iter_mut() {
-        let id = (*curr.boma).battle_object_id;
-        if id == actor_id as u32
-        || (actor_is_weapon && id == owner_id) {
-            curr.distance = -1.0;
+// Find target of shard
+unsafe fn find_shard_target(boma: *mut BattleObjectModuleAccessor) -> Option<(f32, f32)> {
+    let owner_id = WorkModule::get_int(boma, *WEAPON_INSTANCE_WORK_ID_INT_LINK_OWNER) as u32;
+    let (x, y, facing) = (PostureModule::pos_x(boma), PostureModule::pos_y(boma), PostureModule::lr(boma));
+    let mut best: Option<((f32, f32), f32)> = None;
+    for i in 0..lua_bind::FighterManager::total_fighter_num(singletons::FighterManager()) {
+        // Exclude owner
+        let id = Fighter::get_id_from_entry_id(i);
+        if id == owner_id || !sv_battle_object::is_active(id) {
             continue;
         }
-        curr.distance = ((curr.x_pos - actor_x).powi(2) + (curr.y_pos - actor_y).powi(2)).sqrt();
-    }
 
-    // Return closest
-    let closest = bomas
-        .iter()
-        .filter(|d| {
-            d.distance >= 0.0 // Not actor
-            && d.distance <= ICESHARD_TARGET_SEARCH_RANGE // Close to actor
-            && ((facing == 1.0 && d.x_pos > actor_x) || (facing == -1.0 && d.x_pos < actor_x)) // In front of actor
-        })
-        .min_by(|a, b| a.distance.partial_cmp(&b.distance).unwrap())
-        .map(|fighter| fighter.boma)
-        .unwrap_or(std::ptr::null_mut());
-    closest
+        // Get distance
+        let f_boma = sv_battle_object::module_accessor(id);
+        let dx = PostureModule::pos_x(f_boma) - x;
+        let dy = PostureModule::pos_y(f_boma) + WorkModule::get_param_float(f_boma, hash40("height"), 0) / 2.0 - y;
+        let distance = (dx * dx + dy * dy).sqrt();
+
+        // Ignore if out of search range
+        if distance > ICESHARD_TARGET_SEARCH_RANGE {
+            continue;
+        }
+
+        // Score and take best score
+        // Done to be able to put a priority on fighters the glyph is facing
+        let score = if dx * facing >= 0.0 { distance } else { distance + ICESHARD_TARGET_SEARCH_RANGE };
+        if best.map_or(true, |(_, best_score)| score < best_score) {
+            best = Some(((dx, dy), score));
+        }
+    }
+    best.map(|(offset, _)| offset)
 }
 
 unsafe extern "C" fn marth_glyph_move_end(weapon: &mut L2CWeaponCommon) -> L2CValue {

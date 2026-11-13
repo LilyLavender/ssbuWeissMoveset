@@ -9,8 +9,9 @@ unsafe extern "C" fn marth_glyph_pillar_main(weapon: &mut L2CWeaponCommon) -> L2
     let boma = weapon.module_accessor;
     WorkModule::set_int(boma, 0, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_FRAME);
     MotionModule::change_motion(boma, Hash40::new("glyph"), 0.0, 1.0, false, 0.0, false, false);
-    macros::EFFECT(weapon, Hash40::new("weiss_pillar_shot"), Hash40::new("top"), 0, 0, 0, -80.0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, false);
-    macros::EFFECT(weapon, Hash40::new("weiss_pillar_freeze"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
+    let slope = statusglyph::glyph_slope_deg(boma);
+    macros::EFFECT(weapon, Hash40::new("weiss_pillar_shot"), Hash40::new("top"), 0, 0, 0, -80.0, 0, slope, 1.4, 0, 0, 0, 0, 0, 0, false);
+    macros::EFFECT(weapon, Hash40::new("weiss_pillar_freeze"), Hash40::new("top"), 0, 0, 0, 0, 0, slope, 0.8, 0, 0, 0, 0, 0, 0, false);
     SoundModule::play_se(boma, Hash40::new("se_common_frieze_ll"), true, false, false, false, smash::app::enSEType(0));
     weapon.fastshift(L2CValue::Ptr(marth_glyph_pillar_main_loop as *const () as _))
 }
@@ -25,12 +26,19 @@ unsafe extern "C" fn marth_glyph_pillar_main_loop(weapon: &mut L2CWeaponCommon) 
     WorkModule::inc_int(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_FRAME);
     let frame = WorkModule::get_int(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_FRAME);
     if frame == 2 {
+        // Collision attr by dust type
         let (attr, sound) = if helper::get_owner_dust(boma) == DUST_TYPE_ICE {
             (Hash40::new("collision_attr_ice"), *COLLISION_SOUND_ATTR_FREEZE)
         } else {
             (Hash40::new("collision_attr_normal"), *COLLISION_SOUND_ATTR_MAGIC)
         };
-        macros::ATTACK(weapon, 0, 0, Hash40::new("top"), 12.0, 80, 85, 0, 50, 5.0, 0.0, 3.0, 0.0, Some(0.0), Some(24.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, attr, *ATTACK_SOUND_LEVEL_M, sound, *ATTACK_REGION_NONE);
+
+        // Get slope
+        let (sin, cos) = statusglyph::glyph_slope_deg(boma).to_radians().sin_cos();
+        let lr = PostureModule::lr(boma);
+
+        // Hitbox
+        macros::ATTACK(weapon, 0, 0, Hash40::new("top"), 10.0, 80, 105, 0, 50, 8.0, -2.0 * sin * lr, 2.0 * cos, 0.0, Some(-26.0 * sin * lr), Some(26.0 * cos), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, attr, *ATTACK_SOUND_LEVEL_M, sound, *ATTACK_REGION_NONE);
     }
     if frame == 7 {
         AttackModule::clear_all(boma);
