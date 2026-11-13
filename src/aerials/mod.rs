@@ -31,6 +31,29 @@ unsafe extern "C" fn marth_game_attackairn(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn marth_effect_attackairn(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 4.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_marth_sword1"), Hash40::new("tex_marth_sword2"), 8, Hash40::new("sword1"), 0, 0, 0.5, Hash40::new("sword1"), -0.00001, -0.00002, 12.6, true, Hash40::new("marth_sword_blue"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1, 0, *EFFECT_AXIS_X, 0, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
+        helper::sword_flake_on(agent);
+    }
+    frame(agent.lua_state_agent, 11.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE_OFF(agent, 3);
+        helper::sword_flake_off(agent);
+    }
+    frame(agent.lua_state_agent, 12.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_marth_sword1"), Hash40::new("tex_marth_sword2"), 8, Hash40::new("sword1"), 0, 0, 0.5, Hash40::new("sword1"), -0.00001, -0.00002, 12.6, true, Hash40::new("marth_sword_blue"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1, 0, *EFFECT_AXIS_X, 0, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
+        helper::sword_flake_on(agent);
+    }
+    frame(agent.lua_state_agent, 23.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE_OFF(agent, 4);
+        helper::sword_flake_off(agent);
+    }
+}
+
 unsafe extern "C" fn marth_game_attackairf(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 3.0);
     if macros::is_excute(agent) {
@@ -76,10 +99,12 @@ unsafe extern "C" fn marth_effect_attackairf(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 6.0);
     if macros::is_excute(agent) {
         macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_marth_sword1"), Hash40::new("tex_marth_sword2"), 10, Hash40::new("sword1"), 0, 0, -0.2, Hash40::new("sword1"), 0, 0, 14.5, true, Hash40::new("marth_sword_blue"), Hash40::new("sword1"), 0, 0, 0, 0, 0, 0, 1, 0, *EFFECT_AXIS_X, 0, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.1);
+        helper::sword_flake_on(agent);
     }
-    frame(agent.lua_state_agent, 12.0);
+    frame(agent.lua_state_agent, 13.0);
     if macros::is_excute(agent) {
         macros::AFTER_IMAGE_OFF(agent, 2);
+        helper::sword_flake_off(agent);
     }
 }
 
@@ -105,6 +130,19 @@ unsafe extern "C" fn marth_game_attackairb(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn marth_effect_attackairb(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 6.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_marth_sword1"), Hash40::new("tex_marth_sword2"), 8, Hash40::new("sword1"), 0, 0, 0.5, Hash40::new("sword1"), -0.00001, -0.00002, 12.6, true, Hash40::new("marth_sword_blue"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1, 0, *EFFECT_AXIS_X, 0, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
+        helper::sword_flake_on(agent);
+    }
+    frame(agent.lua_state_agent, 14.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE_OFF(agent, 4);
+        helper::sword_flake_off(agent);
+    }
+}
+
 unsafe extern "C" fn marth_game_attackairhi(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 3.0);
     if macros::is_excute(agent) {
@@ -124,6 +162,19 @@ unsafe extern "C" fn marth_game_attackairhi(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 38.0);
     if macros::is_excute(agent) {
         WorkModule::off_flag(agent.module_accessor, *FIGHTER_STATUS_ATTACK_AIR_FLAG_ENABLE_LANDING);
+    }
+}
+
+unsafe extern "C" fn marth_effect_attackairhi(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 5.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_marth_sword1"), Hash40::new("tex_marth_sword2"), 10, Hash40::new("sword1"), 0, 0, 0.5, Hash40::new("sword1"), -0.00001, -0.00002, 12.6, true, Hash40::new("marth_sword_blue"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1, 0, *EFFECT_AXIS_X, 0, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
+        helper::sword_flake_on(agent);
+    }
+    frame(agent.lua_state_agent, 11.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE_OFF(agent, 4);
+        helper::sword_flake_off(agent);
     }
 }
 
@@ -156,14 +207,31 @@ unsafe extern "C" fn marth_game_attackairlw(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn marth_effect_attackairlw(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 8.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_marth_sword1"), Hash40::new("tex_marth_sword2"), 8, Hash40::new("sword1"), 0, 0, 0.5, Hash40::new("sword1"), -0.00001, -0.00002, 12.6, true, Hash40::new("marth_sword_blue"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1, 0, *EFFECT_AXIS_X, 0, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
+        helper::sword_flake_on(agent);
+    }
+    frame(agent.lua_state_agent, 14.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE_OFF(agent, 6);
+        helper::sword_flake_off(agent);
+    }
+}
+
 pub fn install() {
     Agent::new("marth")
         .set_costume(marked_costumes())
         .game_acmd("game_attackairn", marth_game_attackairn, Default)
+        .effect_acmd("effect_attackairn", marth_effect_attackairn, Default)
         .game_acmd("game_attackairf", marth_game_attackairf, Default)
         .effect_acmd("effect_attackairf", marth_effect_attackairf, Default)
         .game_acmd("game_attackairb", marth_game_attackairb, Default)
+        .effect_acmd("effect_attackairb", marth_effect_attackairb, Default)
         .game_acmd("game_attackairhi", marth_game_attackairhi, Default)
+        .effect_acmd("effect_attackairhi", marth_effect_attackairhi, Default)
         .game_acmd("game_attackairlw", marth_game_attackairlw, Default)
+        .effect_acmd("effect_attackairlw", marth_effect_attackairlw, Default)
         .install();
 }

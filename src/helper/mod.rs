@@ -59,3 +59,11 @@ pub unsafe fn apply_body_tilt(boma: *mut BattleObjectModuleAccessor, angle: f32)
     let rot = Vector3f { x: -angle, y: 0.0, z: 0.0 };
     ModelModule::set_joint_rotate(boma, Hash40::new("rot"), &rot, smash::app::MotionNodeRotateCompose { _address: *MOTION_NODE_ROTATE_COMPOSE_AFTER as u8 }, smash::app::MotionNodeRotateOrder { _address: *MOTION_NODE_ROTATE_ORDER_XYZ as u8 });
 }
+
+// Toggle snowflake effects supplimentary to sword trails
+pub unsafe fn sword_flake_on(agent: &mut L2CAgentBase) {
+    macros::EFFECT_FOLLOW(agent, Hash40::new("weiss_sword_flake"), Hash40::new("sword1"), 0, 0, -6, 0, -90, 0, 1.0, true);
+}
+pub unsafe fn sword_flake_off(agent: &mut L2CAgentBase) {
+    macros::EFFECT_OFF_KIND(agent, Hash40::new("weiss_sword_flake"), false, true);
+}

@@ -9,7 +9,8 @@ unsafe extern "C" fn marth_glyph_pillar_main(weapon: &mut L2CWeaponCommon) -> L2
     let boma = weapon.module_accessor;
     WorkModule::set_int(boma, 0, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_FRAME);
     MotionModule::change_motion(boma, Hash40::new("glyph"), 0.0, 1.0, false, 0.0, false, false);
-    macros::EFFECT(weapon, Hash40::new("weiss_ice_sword_1_l"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, false);
+    macros::EFFECT(weapon, Hash40::new("weiss_pillar_shot"), Hash40::new("top"), 0, 0, 0, -80.0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, false);
+    macros::EFFECT(weapon, Hash40::new("weiss_pillar_freeze"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
     SoundModule::play_se(boma, Hash40::new("se_common_frieze_ll"), true, false, false, false, smash::app::enSEType(0));
     weapon.fastshift(L2CValue::Ptr(marth_glyph_pillar_main_loop as *const () as _))
 }
@@ -42,7 +43,6 @@ unsafe extern "C" fn marth_glyph_pillar_main_loop(weapon: &mut L2CWeaponCommon) 
 
 unsafe extern "C" fn marth_glyph_pillar_end(weapon: &mut L2CWeaponCommon) -> L2CValue {
     AttackModule::clear_all(weapon.module_accessor);
-    EffectModule::kill_kind(weapon.module_accessor, Hash40::new("weiss_ice_sword_1_l"), true, true);
     return 0.into();
 }
 

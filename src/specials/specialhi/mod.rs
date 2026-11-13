@@ -138,7 +138,9 @@ unsafe extern "C" fn marth_specialhi_main_loop(fighter: &mut L2CFighterCommon) -
         // Effects
         let streak_pos = Vector3f { x: 0.0, y: 7.0 + 11.0 * angle.sin(), z: 11.0 * angle.cos() };
         let streak_rot = Vector3f { x: 90.0 - angle_deg, y: 0.0, z: 0.0 };
+        let lance_rot = Vector3f { x: -angle_deg, y: 0.0, z: 0.0 };
         EffectModule::req_follow(boma, Hash40::new("weiss_rush"), Hash40::new("top"), &streak_pos, &streak_rot, 1.0, true, 0, 0, 0, 0, 0, false, false);
+        EffectModule::req_follow(boma, Hash40::new("weiss_lance_attack"), Hash40::new("top"), &streak_pos, &lance_rot, 1.0, true, 0, 0, 0, 0, 0, false, false);
 
         // Hitboxes
         AttackModule::clear_all(boma);

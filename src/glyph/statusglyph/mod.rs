@@ -35,13 +35,52 @@ unsafe extern "C" fn marth_glyph_main(weapon: &mut L2CWeaponCommon) -> L2CValue 
     WorkModule::set_int64(owner_boma, glyph_id, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_GLYPH_ID);
     WorkModule::off_flag(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_FLAG_PATCH_ON);
     MotionModule::change_motion(boma, Hash40::new("glyph"), 0.0, 1.0, false, 0.0, false, false);
+
+    // Summon glyph effects
+    WorkModule::set_int(boma, 0, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_FRAME);
+    let pos = Vector3f { x: 0.0, y: 0.0, z: 0.0 };
+    let rot = glyph_layer_rot(boma, 0.0);
+    let size = if glyph_is_floor(boma) { GLYPH_FLOOR_SIZE } else { GLYPH_AIR_SIZE };
+    let base = EffectModule::req_follow(boma, Hash40::new("weiss_glyph"), Hash40::new("top"), &pos, &rot, size, true, 0, 0, 0, 0, 0, false, false);
+    let add = EffectModule::req_follow(boma, Hash40::new("weiss_glyph_add"), Hash40::new("top"), &pos, &rot, size, true, 0, 0, 0, 0, 0, false, false);
+    WorkModule::set_int(boma, base as i32, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_HANDLE_BASE);
+    WorkModule::set_int(boma, add as i32, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_HANDLE_ADD);
     weapon.fastshift(L2CValue::Ptr(marth_glyph_main_loop as *const () as _))
+}
+
+// True if glyph is floor, false if ground
+unsafe fn glyph_is_floor(boma: *mut BattleObjectModuleAccessor) -> bool {
+    WorkModule::get_int(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_GLYPH_TYPE) == GLYPH_TYPE_FLOOR
+}
+
+// Return vector to rotate glyph layer by given angle
+unsafe fn glyph_layer_rot(boma: *mut BattleObjectModuleAccessor, spin: f32) -> Vector3f {
+    if glyph_is_floor(boma) {
+        return Vector3f { x: 90.0, y: spin, z: 0.0 };
+    }
+    // 🫩
+    let (sy, cy) = (GLYPH_AIR_YAW * PostureModule::lr(boma)).to_radians().sin_cos();
+    let (ss, cs) = spin.to_radians().sin_cos();
+    Vector3f { x: (sy * ss).atan2(cy).to_degrees(), y: (sy * cs).asin().to_degrees(), z: ss.atan2(cy * cs).to_degrees() }
 }
 
 unsafe extern "C" fn marth_glyph_main_loop(weapon: &mut L2CWeaponCommon) -> L2CValue {
     let boma = weapon.module_accessor;
     if WorkModule::is_flag(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_FLAG_KILL) {
         notify_event_msc_cmd!(weapon, Hash40::new("wn_msc_cmd_self_wn_remove"));
+    }
+
+    // Spin glyph layers
+    WorkModule::inc_int(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_FRAME);
+    let frame = WorkModule::get_int(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_FRAME) as f32;
+    for (handle_id, speed) in [
+        (WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_HANDLE_BASE, 1.0),
+        (WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_HANDLE_ADD, -1.0)
+    ] {
+        let handle = WorkModule::get_int(boma, handle_id);
+        if handle != 0 {
+            EffectModule::set_rot(boma, handle as u32, &glyph_layer_rot(boma, (frame * speed) % 360.0));
+        }
     }
 
     // Handle patch (slipping in ice mode)
@@ -59,27 +98,20 @@ unsafe extern "C" fn marth_glyph_main_loop(weapon: &mut L2CWeaponCommon) -> L2CV
 }
 
 unsafe extern "C" fn marth_glyph_end(weapon: &mut L2CWeaponCommon) -> L2CValue {
+    for handle_id in [WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_HANDLE_BASE, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_HANDLE_ADD] {
+        let handle = WorkModule::get_int(weapon.module_accessor, handle_id);
+        if handle != 0 {
+            EffectModule::kill(weapon.module_accessor, handle as u32, true, true);
+            WorkModule::set_int(weapon.module_accessor, 0, handle_id);
+        }
+    }
     EffectModule::kill_kind(weapon.module_accessor, Hash40::new("weiss_glyph"), true, true);
+    EffectModule::kill_kind(weapon.module_accessor, Hash40::new("weiss_glyph_add"), true, true);
     AttackModule::clear_all(weapon.module_accessor);
     return 0.into();
 }
 
-unsafe extern "C" fn marth_glyph_effect_glyph(agent: &mut L2CAgentBase) {
-    if macros::is_excute(agent) {
-        let boma = agent.module_accessor;
-        let status = StatusModule::status_kind(boma);
-        if status == WEAPON_MARTH_GLYPH_STATUS_KIND_GLYPH {
-            if WorkModule::get_int(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_GLYPH_TYPE) == GLYPH_TYPE_FLOOR {
-                // Floor
-                macros::EFFECT(agent, Hash40::new("weiss_glyph"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, true);
-            } else {
-                // Air
-                let facing = PostureModule::lr(boma);
-                macros::EFFECT(agent, Hash40::new("weiss_glyph"), Hash40::new("top"), 0, 0, 0, 90, 30.0 * facing, 0, 0.5, 0, 0, 0, 0, 0, 0, true);
-            }
-        }
-    }
-}
+unsafe extern "C" fn marth_glyph_effect_glyph(_agent: &mut L2CAgentBase) {}
 
 pub fn install() {
     Agent::new("marth_glyph")

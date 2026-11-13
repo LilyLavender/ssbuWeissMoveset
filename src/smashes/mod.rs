@@ -55,6 +55,32 @@ unsafe extern "C" fn marth_game_attacks4(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn marth_effect_attacks4(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 1.0);
+    if macros::is_excute(agent) {
+        macros::EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 8, 5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(agent.lua_state_agent, 6.0);
+    if macros::is_excute(agent) {
+        macros::LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(agent.lua_state_agent, 9.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_marth_sword1"), Hash40::new("tex_marth_sword2"), 6, Hash40::new("sword1"), 0, 0, 0.5, Hash40::new("sword1"), -0.00001, -0.00002, 12.6, true, Hash40::new("marth_sword_blue"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1, 0, *EFFECT_AXIS_X, 0, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
+        helper::sword_flake_on(agent);
+    }
+    frame(agent.lua_state_agent, 13.0);
+    if macros::is_excute(agent) {
+        macros::LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 11, 0, 0, 0, 180, 0, 0.6, 0, 0, 0, 0, 0, 0, false);
+        macros::LAST_EFFECT_SET_RATE(agent, 1.4);
+    }
+    frame(agent.lua_state_agent, 16.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE_OFF(agent, 4);
+        helper::sword_flake_off(agent);
+    }
+}
+
 // Attackhi4
 static mut icePosZ: [f32; 8] = [ATTACK_HI4_ICE_POS_Z_START; 8];
 static mut iceSize: [f32; 8] = [ATTACK_HI4_ICE_SIZE_START; 8];
@@ -121,6 +147,30 @@ unsafe extern "C" fn marth_game_attackhi4charge(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn marth_effect_attackhi4(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 2.0);
+    if macros::is_excute(agent) {
+        macros::EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("sword1"), -0.00001, -0.00002, 10, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(agent.lua_state_agent, 12.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_marth_sword1"), Hash40::new("tex_marth_sword2"), 6, Hash40::new("sword1"), 0, 0, 0.5, Hash40::new("sword1"), -0.00001, -0.00002, 12.6, true, Hash40::new("marth_sword_blue"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1, 0, *EFFECT_AXIS_X, 0, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
+        helper::sword_flake_on(agent);
+        macros::LANDING_EFFECT(agent, Hash40::new("sys_v_smoke_a"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(agent.lua_state_agent, 13.0);
+    if macros::is_excute(agent) {
+        macros::EFFECT(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), -0.00001, 20, 0, -90, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        macros::LAST_PARTICLE_SET_COLOR(agent, 0.4, 0.6, 1);
+        macros::EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("sword1"), -0.00001, -0.00002, 9, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(agent.lua_state_agent, 18.0);
+    if macros::is_excute(agent) {
+        macros::AFTER_IMAGE_OFF(agent, 1);
+        helper::sword_flake_off(agent);
+    }
+}
+
 unsafe extern "C" fn marth_sound_attackhi4(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 6.0);
     if macros::is_excute(agent) {
@@ -175,11 +225,13 @@ unsafe extern "C" fn marth_effect_attacklw4(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 11.0);
     if macros::is_excute(agent) {
-        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_marth_sword1"), Hash40::new("tex_marth_sword2"), 10, Hash40::new("sword1"), 0.0, 0.0, 0.5, Hash40::new("sword1"), -0.0, -0.0, 12.6, true, Hash40::new("marth_sword_blue"), Hash40::new("haver"), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0 as u64, *EFFECT_AXIS_X, 0.0 as u64, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2)
+        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_marth_sword1"), Hash40::new("tex_marth_sword2"), 10, Hash40::new("sword1"), 0.0, 0.0, 0.5, Hash40::new("sword1"), -0.0, -0.0, 12.6, true, Hash40::new("marth_sword_blue"), Hash40::new("haver"), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0 as u64, *EFFECT_AXIS_X, 0.0 as u64, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
+        helper::sword_flake_on(agent);
     }
     frame(agent.lua_state_agent, 22.0);
     if macros::is_excute(agent) {
         macros::AFTER_IMAGE_OFF(agent, 0);
+        helper::sword_flake_off(agent);
     }
 }
 
@@ -212,8 +264,10 @@ pub fn install() {
     Agent::new("marth")
         .set_costume(marked_costumes())
         .game_acmd("game_attacks4", marth_game_attacks4, Default)
+        .effect_acmd("effect_attacks4", marth_effect_attacks4, Default)
         .game_acmd("game_attackhi4", marth_game_attackhi4, Default)
         .game_acmd("game_attackhi4charge", marth_game_attackhi4charge, Default)
+        .effect_acmd("effect_attackhi4", marth_effect_attackhi4, Default)
         .sound_acmd("sound_attackhi4", marth_sound_attackhi4, Default)
         .game_acmd("game_attacklw4", marth_game_attacklw4, Default)
         .effect_acmd("effect_attacklw4", marth_effect_attacklw4, Default)

@@ -99,6 +99,9 @@ pub const GLYPH_OFFSET_X: f32 = 24.0;                   // Glyph spawn distance 
 pub const GLYPH_OFFSET_Y: f32 = 26.0;                   // Glyph spawn distance offset y
 pub const GLYPH_FLOOR_RAY_LENGTH: f32 = 60.0;           // Length of raycheck to place floor glyph
 pub const GLYPH_FLOOR_Y_OFFSET: f32 = 1.0;              // Floor glyph height above floor
+pub const GLYPH_AIR_YAW: f32 = 65.0;                    // Degrees from camera to fighter glyph's effect faces (0 = camera, 90 = fighter)
+pub const GLYPH_AIR_SIZE: f32 = 0.6;                    // Size of aerial glyph's effect
+pub const GLYPH_FLOOR_SIZE: f32 = 0.7;                  // Size of floor glyph's effect
 pub const PILLAR_LIFE_FRAMES: i32 = 24;                 // Life (pillar)
 pub const BURST_LIFE_FRAMES: i32 = 20;                  // Life (burst)
 pub const ICESHARD_HOMING_SPEED: f32 = 4.0;             // Iceshard movement speed

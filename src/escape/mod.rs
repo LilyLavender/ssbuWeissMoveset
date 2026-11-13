@@ -73,9 +73,12 @@ unsafe extern "C" fn marth_escape_air_main(fighter: &mut L2CFighterCommon) -> L2
     WorkModule::enable_transition_term_group(boma, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_AIR_SPECIAL);
     WorkModule::enable_transition_term_group(boma, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_AIR_JUMP_AERIAL);
 
-    // Fire hitbox in fire dust
+    // Fire attack
     if WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE) == DUST_TYPE_FIRE {
         macros::ATTACK(fighter, 0, 0, Hash40::new("top"), 5.0, 361, 50, 0, 40, 5.5, 0.0, 6.0, -2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_NONE);
+        let pos = Vector3f { x: 0.0, y: 0.0, z: 5.0 };
+        let rot = Vector3f { x: 0.0, y: 0.0, z: 0.0 };
+        EffectModule::req_follow(boma, Hash40::new("weiss_dash_fire"), Hash40::new("sword1"), &pos, &rot, 1.3, true, 0, 0, 0, 0, 0, false, false);
     }
 
     fighter.sub_shift_status_main(L2CValue::Ptr(marth_escape_air_main_loop as *const () as _))
@@ -140,6 +143,7 @@ unsafe extern "C" fn marth_escape_air_end(fighter: &mut L2CFighterCommon) -> L2C
     MotionModule::set_rate(boma, 1.0);
     helper::apply_body_tilt(boma, 0.0);
     EffectModule::kill_kind(boma, Hash40::new("sys_attack_speedline"), false, true);
+    EffectModule::kill_kind(boma, Hash40::new("weiss_dash_fire"), false, true);
     ColorBlendModule::cancel_main_color(boma, 0);
     
     // Allow second dash in lightning mode

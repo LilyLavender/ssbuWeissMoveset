@@ -30,10 +30,12 @@ unsafe extern "C" fn marth_effect_throwf(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 13.0);
     if macros::is_excute(agent) {
         macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_marth_sword1"), Hash40::new("tex_marth_sword2"), 3, Hash40::new("sword1"), 0, -0.2, 1.1, Hash40::new("sword1"), 0, 14.3, 1.1, true, Hash40::new("marth_sword_blue"), Hash40::new("sword1"), 0, 0, 0, 0, 0, 0, 1, 0, *EFFECT_AXIS_X, 0, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
+        helper::sword_flake_on(agent);
     }
     frame(agent.lua_state_agent, 23.0);
     if macros::is_excute(agent) {
         macros::AFTER_IMAGE_OFF(agent, 0);
+        helper::sword_flake_off(agent);
     }
 }
 
