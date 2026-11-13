@@ -26,21 +26,21 @@ pub const DUST_ICE_COLOR_G: f32 = 4.0;
 pub const DUST_ICE_COLOR_B: f32 = 4.0;
 
 // Dust mode modifiers
-pub const DUST_FIRE_ATTACK_POWER_MUL: f32 = 1.1;            // Fire: Damage dealt mul
-pub const DUST_FIRE_ATTACK_REACTION_MUL: f32 = 1.1;         // Fire: Knockback dealt mul
-pub const DUST_FIRE_DAMAGE_TAKEN_MUL: f32 = 1.3;            // Fire: Damage taken mul
-pub const DUST_FIRE_DAMAGE_REACTION_MUL: f32 = 1.5;         // Fire: Knockback taken mul
-pub const DUST_ICE_MOTION_SPEED_MUL: f32 = 0.9;             // Ice: Speed mul
-pub const DUST_ICE_AIR_SPEED_STABLE: f32 = 1.0;             // Ice: Air speed
+pub const DUST_FIRE_ATTACK_POWER_MUL: f32 = 1.3;            // Fire: Damage dealt mul
+pub const DUST_FIRE_ATTACK_REACTION_MUL: f32 = 1.2;         // Fire: Knockback dealt mul
+pub const DUST_FIRE_DAMAGE_TAKEN_MUL: f32 = 1.2;            // Fire: Damage taken mul
+pub const DUST_FIRE_DAMAGE_REACTION_MUL: f32 = 1.3;         // Fire: Knockback taken mul
+pub const DUST_ICE_MOTION_SPEED_MUL: f32 = 0.8;             // Ice: Speed mul
+pub const DUST_ICE_AIR_SPEED_STABLE: f32 = 0.9;             // Ice: Air speed
 pub const DUST_ICE_ATTACK_POWER_MUL: f32 = 0.8;             // Ice: Damage dealt mul
 pub const DUST_ICE_ATTACK_REACTION_MUL: f32 = 0.8;          // Ice: Knockback dealt mul
 pub const DUST_ICE_DAMAGE_TAKEN_MUL: f32 = 0.7;             // Ice: Damage taken mul
 pub const DUST_ICE_DAMAGE_REACTION_MUL: f32 = 0.7;          // Ice: Knockback taken mul
 pub const DUST_LIGHTNING_MOTION_SPEED_MUL: f32 = 1.4;       // Lightning: Speed mul
-pub const DUST_LIGHTNING_AIR_SPEED_STABLE: f32 = 1.4;       // Lightning: Air speed
-pub const DUST_LIGHTNING_AIR_SPEED_LIMIT: f32 = 3.2;        // Lightning: Max air speed
-pub const DUST_LIGHTNING_ATTACK_POWER_MUL: f32 = 0.8;       // Lightning: Damage dealt mul
-pub const DUST_LIGHTNING_ATTACK_REACTION_MUL: f32 = 0.8;    // Lightning: Knockback dealt mul
+pub const DUST_LIGHTNING_AIR_SPEED_STABLE: f32 = 1.3;       // Lightning: Air speed
+pub const DUST_LIGHTNING_AIR_SPEED_LIMIT: f32 = 3.4;        // Lightning: Max air speed
+pub const DUST_LIGHTNING_ATTACK_POWER_MUL: f32 = 0.7;       // Lightning: Damage dealt mul
+pub const DUST_LIGHTNING_ATTACK_REACTION_MUL: f32 = 0.9;    // Lightning: Knockback dealt mul
 pub const DUST_LIGHTNING_DAMAGE_TAKEN_MUL: f32 = 1.0;       // Lightning: Damage taken mul
 pub const DUST_LIGHTNING_DAMAGE_REACTION_MUL: f32 = 1.0;    // Lightning: Knockback taken mul
 
@@ -73,8 +73,8 @@ pub const SPECIAL_HI_SPEED_START: f32 = 5.4;        // Initial speed
 pub const SPECIAL_HI_SPEED_END: f32 = 1.4;          // End speed
 pub const SPECIAL_HI_END_FRAMES: f32 = 16.0;        // Frames after speed is cut and before transing into special fall
 pub const SPECIAL_HI_END_ANIM_FRAMES: f32 = 20.0;   // Frames of the end animation to play
-pub const SPECIAL_HI_ANGLE: f32 = 65.0;             // Travel angle by default
-pub const SPECIAL_HI_STICK_ANGLE: f32 = 22.0;       // Max degrees the stick can affect the angle
+pub const SPECIAL_HI_ANGLE: f32 = 70.0;             // Travel angle by default
+pub const SPECIAL_HI_STICK_ANGLE: f32 = 20.0;       // Max degrees the stick can affect the angle
 pub const SPECIAL_HI_STICK_DEADZONE: f32 = 0.3;     // Stick x requirement for angling
 // Down special
 pub const SPECIAL_LW_WHEEL_FRAME: f32 = 10.0;           // Frame motion freezes on while selecting
@@ -97,7 +97,7 @@ pub const GLYPH_TYPE_FLOOR: i32 = 1;                    // Floor glyph (hold)
 pub const GLYPH_OFFSET_X: f32 = 24.0;                   // Glyph spawn distance offset x
 pub const GLYPH_OFFSET_Y: f32 = 26.0;                   // Glyph spawn distance offset y
 pub const GLYPH_FLOOR_RAY_LENGTH: f32 = 60.0;           // Length of raycheck to place floor glyph
-pub const GLYPH_FLOOR_Y_OFFSET: f32 = 1.0;              // Floor glyph height above floor
+pub const GLYPH_FLOOR_Y_OFFSET: f32 = 0.3;              // Floor glyph height above floor
 pub const GLYPH_AIR_YAW: f32 = 65.0;                    // Degrees from camera to fighter glyph's effect faces (0 = camera, 90 = fighter)
 pub const GLYPH_AIR_SIZE: f32 = 0.6;                    // Size of aerial glyph's effect
 pub const GLYPH_FLOOR_SIZE: f32 = 0.7;                  // Size of floor glyph's effect

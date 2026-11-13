@@ -9,8 +9,11 @@ unsafe extern "C" fn marth_glyph_burst_main(weapon: &mut L2CWeaponCommon) -> L2C
     let boma = weapon.module_accessor;
     WorkModule::set_int(boma, 0, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_INT_FRAME);
     MotionModule::change_motion(boma, Hash40::new("glyph"), 0.0, 1.0, false, 0.0, false, false);
-    let y = if statusglyph::glyph_is_floor(boma) { 2.0 } else { 0.0 };
-    macros::EFFECT(weapon, Hash40::new("sys_bomb_b"), Hash40::new("top"), 0, y, 0, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, false);
+    if statusglyph::glyph_is_floor(boma) {
+        macros::EFFECT(weapon, Hash40::new("sys_bomb_b"), Hash40::new("top"), 0, 2, 0, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, false);
+    } else {
+        macros::EFFECT(weapon, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 4, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
+    }
     SoundModule::play_se(boma, Hash40::new("se_common_bomb_m"), true, false, false, false, smash::app::enSEType(0));
     weapon.fastshift(L2CValue::Ptr(marth_glyph_burst_main_loop as *const () as _))
 }
