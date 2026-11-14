@@ -125,13 +125,32 @@ unsafe extern "C" fn marth_glyph_main_loop(weapon: &mut L2CWeaponCommon) -> L2CV
     && helper::get_owner_dust(boma) == DUST_TYPE_ICE;
     let patch_on = WorkModule::is_flag(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_FLAG_PATCH_ON);
     if is_patch && !patch_on {
+        glyph_snow_on(boma);
         macros::ATTACK(weapon, 0, 0, Hash40::new("top"), 2.0, 361, 100, 0, 20, 3.5, 0.0, 2.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 1.0, 300, false, false, false, false, false, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_slip"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
         WorkModule::on_flag(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_FLAG_PATCH_ON);
     } else if !is_patch && patch_on {
+        glyph_snow_off(boma);
         AttackModule::clear_all(boma);
         WorkModule::off_flag(boma, WEAPON_MARTH_GLYPH_INSTANCE_WORK_ID_FLAG_PATCH_ON);
     }
     return 0.into();
+}
+
+// Snowfall over ice patch
+unsafe fn glyph_snow_on(boma: *mut BattleObjectModuleAccessor) {
+    glyph_snow_off(boma);
+    let pos = Vector3f { x: 0.0, y: 14.0, z: 0.0 };
+    let rot = Vector3f { x: 0.0, y: 0.0, z: 0.0 };
+    let handle = EffectModule::req_follow(boma, Hash40::new("weiss_snow_flake"), Hash40::new("top"), &pos, &rot, 1.0, true, 0, 0, 0, 0, 0, false, false);
+    WorkModule::set_int(helper::get_owner_boma(boma), handle as i32, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_GLYPH_SNOW_HANDLE);
+}
+unsafe fn glyph_snow_off(boma: *mut BattleObjectModuleAccessor) {
+    let owner_boma = helper::get_owner_boma(boma);
+    let handle = WorkModule::get_int(owner_boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_GLYPH_SNOW_HANDLE);
+    if handle != 0 {
+        EffectModule::kill(boma, handle as u32, false, true);
+        WorkModule::set_int(owner_boma, 0, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_GLYPH_SNOW_HANDLE);
+    }
 }
 
 unsafe extern "C" fn marth_glyph_end(weapon: &mut L2CWeaponCommon) -> L2CValue {
@@ -144,6 +163,7 @@ unsafe extern "C" fn marth_glyph_end(weapon: &mut L2CWeaponCommon) -> L2CValue {
     }
     EffectModule::kill_kind(weapon.module_accessor, Hash40::new("weiss_glyph"), true, true);
     EffectModule::kill_kind(weapon.module_accessor, Hash40::new("weiss_glyph_add"), true, true);
+    glyph_snow_off(weapon.module_accessor);
     AttackModule::clear_all(weapon.module_accessor);
     return 0.into();
 }
