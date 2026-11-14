@@ -125,6 +125,7 @@ unsafe extern "C" fn marth_speciallw_main(fighter: &mut L2CFighterCommon) -> L2C
         KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_AIR_STOP);
         GroundModule::correct(boma, smash::app::GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
         MotionModule::change_motion(boma, Hash40::new("special_air_lw"), 0.0, 1.0, false, 0.0, false, false);
+        WorkModule::on_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_AIR_LW_USED);
     } else {
         KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_GROUND_STOP);
         GroundModule::correct(boma, smash::app::GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND_CLIFF_STOP));
@@ -272,6 +273,7 @@ unsafe extern "C" fn marth_speciallw_main_loop(fighter: &mut L2CFighterCommon) -
                 }
             }
             if !ControlModule::check_button_on(boma, *CONTROL_PAD_BUTTON_SPECIAL) {
+                WorkModule::set_flag(boma, pick != WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE), FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_DUST_CHANGED);
                 WorkModule::set_int(boma, pick, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
                 close_wheel(boma, pick);
                 fighter.change_status(FIGHTER_MARTH_STATUS_KIND_SPECIAL_LW_HIT.into(), true.into());
@@ -401,8 +403,12 @@ unsafe extern "C" fn marth_speciallw_hit_main(fighter: &mut L2CFighterCommon) ->
         GroundModule::correct(boma, smash::app::GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND_CLIFF_STOP));
         MotionModule::change_motion(boma, Hash40::new("special_lw_hit"), 0.0, 1.0, false, 0.0, false, false);
     }
-    helper::entry_glyph_on(boma);
-    macros::EFFECT(fighter, Hash40::new("marth_entry"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+    if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_AIR
+    || WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_DUST_CHANGED) {
+        helper::entry_glyph_on(boma);
+        macros::EFFECT(fighter, Hash40::new("marth_entry"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+    }
+    WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_DUST_CHANGED);
     let selected_dust = WorkModule::get_int(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_SELECTED_DUST_TYPE);
     if selected_dust == DUST_TYPE_NORMAL {
         WorkModule::set_float(boma, DUST_NONE_COLOR_R, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_DUST_EFFECT_R);

@@ -26,28 +26,28 @@ pub const DUST_ICE_COLOR_G: f32 = 4.0;
 pub const DUST_ICE_COLOR_B: f32 = 4.0;
 
 // Dust mode modifiers
-pub const DUST_FIRE_ATTACK_POWER_MUL: f32 = 1.3;            // Fire: Damage dealt mul
-pub const DUST_FIRE_ATTACK_REACTION_MUL: f32 = 1.2;         // Fire: Knockback dealt mul
-pub const DUST_FIRE_DAMAGE_TAKEN_MUL: f32 = 1.2;            // Fire: Damage taken mul
+pub const DUST_FIRE_ATTACK_POWER_MUL: f32 = 1.5;            // Fire: Damage dealt mul
+pub const DUST_FIRE_ATTACK_REACTION_MUL: f32 = 1.25;        // Fire: Knockback dealt mul
+pub const DUST_FIRE_DAMAGE_TAKEN_MUL: f32 = 1.4;            // Fire: Damage taken mul
 pub const DUST_FIRE_DAMAGE_REACTION_MUL: f32 = 1.3;         // Fire: Knockback taken mul
-pub const DUST_ICE_MOTION_SPEED_MUL: f32 = 0.8;             // Ice: Speed mul
-pub const DUST_ICE_AIR_SPEED_STABLE: f32 = 0.9;             // Ice: Air speed
-pub const DUST_ICE_ATTACK_POWER_MUL: f32 = 0.8;             // Ice: Damage dealt mul
-pub const DUST_ICE_ATTACK_REACTION_MUL: f32 = 0.8;          // Ice: Knockback dealt mul
-pub const DUST_ICE_DAMAGE_TAKEN_MUL: f32 = 0.7;             // Ice: Damage taken mul
+pub const DUST_ICE_MOTION_SPEED_MUL: f32 = 0.7;             // Ice: Speed mul
+pub const DUST_ICE_AIR_SPEED_STABLE: f32 = 0.8;             // Ice: Air speed
+pub const DUST_ICE_ATTACK_POWER_MUL: f32 = 0.65;            // Ice: Damage dealt mul
+pub const DUST_ICE_ATTACK_REACTION_MUL: f32 = 0.7;          // Ice: Knockback dealt mul
+pub const DUST_ICE_DAMAGE_TAKEN_MUL: f32 = 0.6;             // Ice: Damage taken mul
 pub const DUST_ICE_DAMAGE_REACTION_MUL: f32 = 0.7;          // Ice: Knockback taken mul
 pub const DUST_LIGHTNING_MOTION_SPEED_MUL: f32 = 1.4;       // Lightning: Speed mul
-pub const DUST_LIGHTNING_AIR_SPEED_STABLE: f32 = 1.3;       // Lightning: Air speed
+pub const DUST_LIGHTNING_AIR_SPEED_STABLE: f32 = 1.35;      // Lightning: Air speed
 pub const DUST_LIGHTNING_AIR_SPEED_LIMIT: f32 = 3.4;        // Lightning: Max air speed
 pub const DUST_LIGHTNING_ATTACK_POWER_MUL: f32 = 0.7;       // Lightning: Damage dealt mul
-pub const DUST_LIGHTNING_ATTACK_REACTION_MUL: f32 = 0.9;    // Lightning: Knockback dealt mul
-pub const DUST_LIGHTNING_DAMAGE_TAKEN_MUL: f32 = 1.0;       // Lightning: Damage taken mul
-pub const DUST_LIGHTNING_DAMAGE_REACTION_MUL: f32 = 1.0;    // Lightning: Knockback taken mul
+pub const DUST_LIGHTNING_ATTACK_REACTION_MUL: f32 = 0.8;    // Lightning: Knockback dealt mul
+pub const DUST_LIGHTNING_DAMAGE_TAKEN_MUL: f32 = 1.1;       // Lightning: Damage taken mul
+pub const DUST_LIGHTNING_DAMAGE_REACTION_MUL: f32 = 1.1;    // Lightning: Knockback taken mul
 
 // Weiss
-pub const FRAME_DUST_GLOW_REFRESH_COUNT_1: i32 = 5;                 // 
-pub const FRAME_DUST_GLOW_REFRESH_COUNT_2: i32 = 10;                // 
-pub const FRAME_DUST_GLOW_RESET_COUNT: i32 = 20;                    // 
+pub const FRAME_DUST_GLOW_REFRESH_COUNT_1: i32 = 5;     // 
+pub const FRAME_DUST_GLOW_REFRESH_COUNT_2: i32 = 10;    // 
+pub const FRAME_DUST_GLOW_RESET_COUNT: i32 = 20;        // 
 // Smash attacks
 pub const ATTACK_S4_LIGHTNING_HIT_COUNT: i32 = 8;                   // Number of lightning hitboxes
 pub const ATTACK_S4_LIGHTNING_START_Z: f32 = 10.0;                  // Offset lightning starts from
@@ -116,6 +116,8 @@ pub const ICESHARD_HOMING_SPEED: f32 = 4.0;             // Iceshard movement spe
 pub const ICESHARD_LIFE_FRAMES: i32 = 60;               // Life (iceshard)
 pub const ICESHARD_TARGET_SEARCH_RANGE: f32 = 120.0;    // Max distance for targetting
 pub const ICESHARD_SURFACE_LOOKAHEAD: f32 = 1.5;        // Frames of travel the iceshard checks ahead for shattering
+pub const ICESHARD_ASSIST_AIM_Y: f32 = 6.0;             // Height above an assist or pokemon to aim at
+pub const ICESHARD_BOSS_AIM_Y: f32 = 15.0;              // Height above a boss to aim at
 
 // Params
 pub const PARAM_ATTACK_COMBO_MAX: i32 = 3;

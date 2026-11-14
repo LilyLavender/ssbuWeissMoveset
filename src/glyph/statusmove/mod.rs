@@ -77,17 +77,10 @@ unsafe fn find_shard_target(boma: *mut BattleObjectModuleAccessor) -> Option<(f3
     let owner_id = WorkModule::get_int(boma, *WEAPON_INSTANCE_WORK_ID_INT_LINK_OWNER) as u32;
     let (x, y, facing) = (PostureModule::pos_x(boma), PostureModule::pos_y(boma), PostureModule::lr(boma));
     let mut best: Option<((f32, f32), f32)> = None;
-    for i in 0..lua_bind::FighterManager::total_fighter_num(singletons::FighterManager()) {
-        // Exclude owner
-        let id = Fighter::get_id_from_entry_id(i);
-        if id == owner_id || !sv_battle_object::is_active(id) {
-            continue;
-        }
-
+    for (t_boma, aim_y) in shard_candidates(owner_id) {
         // Get distance
-        let f_boma = sv_battle_object::module_accessor(id);
-        let dx = PostureModule::pos_x(f_boma) - x;
-        let dy = PostureModule::pos_y(f_boma) + WorkModule::get_param_float(f_boma, hash40("height"), 0) / 2.0 - y;
+        let dx = PostureModule::pos_x(t_boma) - x;
+        let dy = PostureModule::pos_y(t_boma) + aim_y - y;
         let distance = (dx * dx + dy * dy).sqrt();
 
         // Ignore if out of search range
@@ -103,6 +96,195 @@ unsafe fn find_shard_target(boma: *mut BattleObjectModuleAccessor) -> Option<(f3
         }
     }
     best.map(|(offset, _)| offset)
+}
+
+// Rets everything iceshard can target & their aim_ys
+unsafe fn shard_candidates(owner_id: u32) -> Vec<(*mut BattleObjectModuleAccessor, f32)> {
+    let mut out = Vec::new();
+    for i in 0..lua_bind::FighterManager::total_fighter_num(singletons::FighterManager()) {
+        // Ignore owner and inactive
+        let id = Fighter::get_id_from_entry_id(i);
+        if id == owner_id || !sv_battle_object::is_active(id) {
+            continue;
+        }
+
+        // Handle popo/nana
+        let f_boma = sv_battle_object::module_accessor(id);
+        out.push((f_boma, WorkModule::get_param_float(f_boma, hash40("height"), 0) / 2.0));
+        if smash::app::utility::get_kind(&mut *f_boma) == *FIGHTER_KIND_POPO {
+            let partner = WorkModule::get_int(f_boma, *FIGHTER_POPO_INSTANCE_WORK_ID_INT_PARTNER_OBJECT_ID) as u32;
+            if partner != 0 && sv_battle_object::is_active(partner) {
+                let p_boma = sv_battle_object::module_accessor(partner);
+                out.push((p_boma, WorkModule::get_param_float(p_boma, hash40("height"), 0) / 2.0));
+            }
+        }
+    }
+
+    // Get all items
+    let items = singletons::ItemManager();
+    for i in 0..lua_bind::ItemManager::get_num_of_active_item_all(items) {
+        let item = lua_bind::ItemManager::get_active_item(items, i) as *mut smash::app::Item;
+        if item.is_null() {
+            continue;
+        }
+        let i_boma = lua_bind::Item::item_module_accessor(item) as *mut BattleObjectModuleAccessor;
+
+        // Only if item has hurtboxes & not invincible
+        let damageable = HitModule::get_part_size(i_boma, 0) > 0 && HitModule::get_total_status(i_boma, 0) as i32 == *HIT_STATUS_NORMAL;
+        if !damageable {
+            continue;
+        }
+        
+        // Add aim_y, only ret if exists
+        // Also works as a filter
+        if let Some(aim_y) = item_aim_y(smash::app::utility::get_kind(&mut *i_boma)) {
+            out.push((i_boma, aim_y));
+        }
+    }
+    out
+}
+
+// Rets aim_y for agent if exists
+fn item_aim_y(kind: i32) -> Option<f32> {
+    let assists_pokemon: [i32; 114] = [
+        *ITEM_KIND_ANDROSS,
+        *ITEM_KIND_GOROH,
+        *ITEM_KIND_WALUIGI,
+        *ITEM_KIND_STAFY,
+        *ITEM_KIND_DEVIL,
+        *ITEM_KIND_METROID,
+        *ITEM_KIND_HAMMERBROS,
+        *ITEM_KIND_JOE,
+        *ITEM_KIND_JEFF,
+        *ITEM_KIND_SHADOW,
+        *ITEM_KIND_WRIGHT,
+        *ITEM_KIND_LIN,
+        *ITEM_KIND_NINTENDOGS,
+        *ITEM_KIND_MIDNA,
+        *ITEM_KIND_MOTHERBRAIN,
+        *ITEM_KIND_ELEKA,
+        *ITEM_KIND_GHIRAHIM,
+        *ITEM_KIND_STARMAN,
+        *ITEM_KIND_SHERIFF,
+        *ITEM_KIND_SKULLKID,
+        *ITEM_KIND_ASHLEY,
+        *ITEM_KIND_WANWAN,
+        *ITEM_KIND_MONSTERS,
+        *ITEM_KIND_KAWASHIMA,
+        *ITEM_KIND_RIKI,
+        *ITEM_KIND_TVGAME,
+        *ITEM_KIND_SABLE,
+        *ITEM_KIND_TAKAMARU,
+        *ITEM_KIND_NIGHTMARE,
+        *ITEM_KIND_JIRO,
+        *ITEM_KIND_ROBIN,
+        *ITEM_KIND_CYBORG,
+        *ITEM_KIND_GUILE,
+        *ITEM_KIND_SHIOKARAZU,
+        *ITEM_KIND_KRYSTAL,
+        *ITEM_KIND_MOON,
+        *ITEM_KIND_ZERO,
+        *ITEM_KIND_ALUCARD,
+        *ITEM_KIND_AKIRA,
+        *ITEM_KIND_BOMBERMAN,
+        *ITEM_KIND_DARKKNIGHT,
+        *ITEM_KIND_HEBIGARASU,
+        *ITEM_KIND_KAWASAKI,
+        *ITEM_KIND_LIOLEUS,
+        *ITEM_KIND_SHOVELKNIGHT,
+        *ITEM_KIND_RODIN,
+        *ITEM_KIND_KNUCKLES,
+        *ITEM_KIND_KOZUKATA,
+        *ITEM_KIND_SUKAPON,
+        *ITEM_KIND_BAITO,
+        *ITEM_KIND_CLAPTRAP,
+        *ITEM_KIND_DRIVER,
+        *ITEM_KIND_DOSSUN,
+        *ITEM_KIND_SPRINGMAN,
+        *ITEM_KIND_WILYCAPSULE,
+        *ITEM_KIND_FLYANDHAND,
+        *ITEM_KIND_VINCE,
+        *ITEM_KIND_TIKI,
+        *ITEM_KIND_NIKKI,
+
+        *ITEM_KIND_NYARTH,
+        *ITEM_KIND_MARUMINE,
+        *ITEM_KIND_TOSAKINTO,
+        *ITEM_KIND_HITODEMAN,
+        *ITEM_KIND_KABIGON,
+        *ITEM_KIND_TOGEPY,
+        *ITEM_KIND_KIREIHANA,
+        *ITEM_KIND_SIRNIGHT,
+        *ITEM_KIND_METAGROSS,
+        ITEM_KIND_FIRE,
+        *ITEM_KIND_MEW,
+        *ITEM_KIND_ENTEI,
+        *ITEM_KIND_SUICUNE,
+        *ITEM_KIND_LUGIA,
+        *ITEM_KIND_LATIASLATIOS,
+        *ITEM_KIND_KYOGRE,
+        *ITEM_KIND_DEOXYS,
+        *ITEM_KIND_EIEVUI,
+        *ITEM_KIND_YUKINOOH,
+        *ITEM_KIND_YAYAKOMA,
+        *ITEM_KIND_KOFUURAI,
+        *ITEM_KIND_MAAIIKA,
+        *ITEM_KIND_GIRATINA,
+        *ITEM_KIND_DARKRAI,
+        *ITEM_KIND_ZOROARK,
+        *ITEM_KIND_MELOETTA,
+        *ITEM_KIND_GENESECT,
+        *ITEM_KIND_TSUTARJA,
+        *ITEM_KIND_MIJUMARU,
+        *ITEM_KIND_HARIMARON,
+        *ITEM_KIND_FOKKO,
+        *ITEM_KIND_GOGOAT,
+        *ITEM_KIND_PEROPPAFU,
+        *ITEM_KIND_DEDENNE,
+        *ITEM_KIND_PALKIA,
+        *ITEM_KIND_ARCEUS,
+        *ITEM_KIND_VICTINI,
+        *ITEM_KIND_KYUREM,
+        *ITEM_KIND_KELDEO,
+        *ITEM_KIND_XERNEAS,
+        *ITEM_KIND_METAMON,
+        *ITEM_KIND_ROKONA,
+        *ITEM_KIND_NASSYA,
+        *ITEM_KIND_KITERUGUMA,
+        *ITEM_KIND_MIMIKKYU,
+        *ITEM_KIND_SOLGALEO,
+        *ITEM_KIND_LUNALA,
+        *ITEM_KIND_ROKON,
+        *ITEM_KIND_RAICHUA,
+        *ITEM_KIND_NAMAKOBUSHI,
+        *ITEM_KIND_TOGEDEMARU,
+        *ITEM_KIND_KASEY,
+        *ITEM_KIND_KAPUKOKEKO,
+        *ITEM_KIND_MARSHADOW,
+        *ITEM_KIND_HASSAM,
+    ];
+    let bosses: [i32; 12] = [
+        *ITEM_KIND_MASTERHAND,
+        *ITEM_KIND_CRAZYHAND,
+        *ITEM_KIND_GALLEOM,
+        *ITEM_KIND_GANONBOSS,
+        *ITEM_KIND_DRACULA,
+        *ITEM_KIND_DRACULA2,
+        *ITEM_KIND_MARX,
+        *ITEM_KIND_LIOLEUSBOSS,
+        *ITEM_KIND_KOOPAG,
+        *ITEM_KIND_KIILA,
+        *ITEM_KIND_DARZ,
+        *ITEM_KIND_PLAYABLE_MASTERHAND,
+    ];
+
+    if assists_pokemon.contains(&kind) {
+        Some(ICESHARD_ASSIST_AIM_Y)
+    } else if bosses.contains(&kind) {
+        Some(ICESHARD_BOSS_AIM_Y)
+    } else {
+        None
+    }
 }
 
 unsafe extern "C" fn marth_glyph_move_end(weapon: &mut L2CWeaponCommon) -> L2CValue {

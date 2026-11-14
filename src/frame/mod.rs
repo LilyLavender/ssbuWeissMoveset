@@ -48,6 +48,9 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
     if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND
     || StatusModule::status_kind(boma) == *FIGHTER_STATUS_KIND_CLIFF_CATCH {
         WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_AIR_DASH_SECOND_USED);
+        WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_AIR_LW_USED);
+    } else if WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_SPECIAL_AIR_LW_USED) {
+        WorkModule::unable_transition_term(boma, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_LW);
     }
 
     // Remove dust when enough damage has been taken
