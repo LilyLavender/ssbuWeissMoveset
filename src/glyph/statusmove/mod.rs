@@ -216,7 +216,7 @@ fn item_aim_y(kind: i32) -> Option<f32> {
         *ITEM_KIND_KIREIHANA,
         *ITEM_KIND_SIRNIGHT,
         *ITEM_KIND_METAGROSS,
-        ITEM_KIND_FIRE,
+        *ITEM_KIND_FIRE,
         *ITEM_KIND_MEW,
         *ITEM_KIND_ENTEI,
         *ITEM_KIND_SUICUNE,
