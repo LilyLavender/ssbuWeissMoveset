@@ -148,6 +148,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
     param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_initial_y"), 0, PARAM_JUMP_INITIAL_Y));
     param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_y"), 0, PARAM_JUMP_Y));
     param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("mini_jump_y"), 0, PARAM_MINI_JUMP_Y));
+    param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("landing_attack_air_frame_lw"), 0, PARAM_LANDING_ATTACK_AIR_FRAME_LW));
     param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_aerial_y"), 0, PARAM_JUMP_AERIAL_Y));
     param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_speed_x_max"), 0, PARAM_JUMP_SPEED_X_MAX));
     param_config::update_float_2(*FIGHTER_KIND_MARTH, marked_slots.clone(), (hash40("jump_aerial_speed_x_mul"), 0, PARAM_JUMP_AERIAL_SPEED_X_MUL));
