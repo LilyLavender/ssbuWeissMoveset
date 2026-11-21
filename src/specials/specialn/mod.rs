@@ -115,7 +115,7 @@ unsafe extern "C" fn marth_game_specialn(agent: &mut L2CAgentBase) {
         frame(agent.lua_state_agent, 9.0);
         if macros::is_excute(agent) {
             macros::EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0.0, 16.0, 0.0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
-            macros::ATTACK(agent, 0, 0, Hash40::new("top"), 24.0, 361, 85, 0, 58, 26.0, 0.0, 16.0, 0.0, None, None, None, 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0.5, 0.0, 0, false, true, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_BOMB, *ATTACK_REGION_SWORD);
+            macros::ATTACK(agent, 0, 0, Hash40::new("top"), 24.0, 361, 85, 0, 58, 26.0, 0.0, 16.0, 0.0, None, None, None, 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 14, 0.0, 0, false, true, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_BOMB, *ATTACK_REGION_SWORD);
             macros::PLAY_SE(agent, Hash40::new("se_common_bomb_l"));
         }
         frame(agent.lua_state_agent, 12.0);
@@ -127,7 +127,7 @@ unsafe extern "C" fn marth_game_specialn(agent: &mut L2CAgentBase) {
     } else if selected_dust == DUST_TYPE_LIGHTNING {
         frame(agent.lua_state_agent, 9.0);
         if macros::is_excute(agent) {
-            macros::ATTACK(agent, 0, 0, Hash40::new("top"), 15.0, 361, 77, 0, 70, 13.0, 0.0, 10.2, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_POS, false, 2, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_paralyze"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_NONE);
+            macros::ATTACK(agent, 0, 0, Hash40::new("top"), 15.0, 361, 77, 0, 70, 13.0, 0.0, 10.2, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_POS, false, 8, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_paralyze"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_NONE);
             macros::EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("weiss_lightning"), Hash40::new("top"), 0, 8, 0, 0, 90, 0, 1, true);
             macros::EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("weiss_lightning2"), Hash40::new("top"), 0, 8, 0, 0, 90, 0, 1.3, true);
             macros::PLAY_SE(agent, Hash40::new("se_common_fire_l"));
@@ -145,8 +145,8 @@ unsafe extern "C" fn marth_game_specialn(agent: &mut L2CAgentBase) {
         frame(agent.lua_state_agent, 9.0);
         if macros::is_excute(agent) {
             let facing = PostureModule::lr(agent.module_accessor);
-            macros::ATTACK(agent, 0, 0, Hash40::new("top"), 15.2, 98, 85, 0, 30, 10.0, 5.0, 0.0, 16.0, Some(-5.0), Some(-20.0), Some(16.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_ice"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
-            macros::ATTACK(agent, 1, 0, Hash40::new("top"), 15.2, 82, 85, 0, 30, 10.0, 5.0, 0.0, -16.0, Some(-5.0), Some(-20.0), Some(-16.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_ice"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
+            macros::ATTACK(agent, 0, 0, Hash40::new("top"), 15.2, 98, 85, 0, 30, 10.0, 5.0, 0.0, 16.0, Some(-5.0), Some(-20.0), Some(16.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 10, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_ice"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
+            macros::ATTACK(agent, 1, 0, Hash40::new("top"), 15.2, 82, 85, 0, 30, 10.0, 5.0, 0.0, -16.0, Some(-5.0), Some(-20.0), Some(-16.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 10, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_ice"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FREEZE, *ATTACK_REGION_KICK);
             for side in [-1.0, 1.0] {
                 let turn = if side > 0.0 { 0.0 } else { 180.0 };
                 macros::EFFECT(agent, Hash40::new("weiss_pillar_shot"), Hash40::new("top"), 16.0 * side, 0, 0, -80.0, turn, 0, 2.0, 0, 0, 0, 0, 0, 0, false);

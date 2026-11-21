@@ -135,7 +135,8 @@ unsafe extern "C" fn marth_effect_attackairb(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 15.0);
     if macros::is_excute(agent) {
-        macros::EFFECT_FOLLOW(agent, Hash40::new("marth_mc_1"), Hash40::new("top"), 9, 10.5, -2, 0, 180, -75, 0.9, true);
+        let x = 9.0 * PostureModule::lr(agent.module_accessor);
+        macros::EFFECT_FOLLOW(agent, Hash40::new("marth_mc_1"), Hash40::new("top"), x, 10.5, -2, 0, 180, -75, 0.9, true);
         macros::LAST_EFFECT_SET_RATE(agent, 0.5);
     }
     frame(agent.lua_state_agent, 19.0);
