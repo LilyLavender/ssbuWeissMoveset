@@ -171,11 +171,22 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
     if !the_csk_collection_api::add_narration_characall_entry("vc_narration_characall_weiss") {
         println!("[weiss_moveset] Failed to register vc_narration_characall_weiss!");
     }
+    the_csk_collection_api::add_series_db_entry_info(the_csk_collection_api::SeriesDatabaseEntry {
+        ui_series_id: smash::hash40("ui_series_rwby"),
+        clone_from_ui_series_id: Some(smash::hash40("ui_series_fireemblem")),
+        name_id: the_csk_collection_api::StringType::Overwrite(the_csk_collection_api::CStrCSK::new("rwby")),
+        disp_order_sound: the_csk_collection_api::SignedByteType::Overwrite(-1),
+        save_no: the_csk_collection_api::SignedByteType::Overwrite(-1),
+        is_dlc: the_csk_collection_api::BoolType::Overwrite(false),
+        is_patch: the_csk_collection_api::BoolType::Overwrite(false),
+        is_use_amiibo_bg: the_csk_collection_api::BoolType::Overwrite(false),
+        ..std::default::Default::default()
+    });
     the_csk_collection_api::add_chara_db_entry_info(the_csk_collection_api::CharacterDatabaseEntry {
         ui_chara_id: smash::hash40("ui_chara_weiss"), 
         fighter_kind: the_csk_collection_api::Hash40Type::Overwrite(0x123528955E /* fighter_kind_marth */), 
         fighter_kind_corps: the_csk_collection_api::Hash40Type::Overwrite(0x123528955E /* fighter_kind_marth */), 
-        ui_series_id: the_csk_collection_api::Hash40Type::Overwrite(0x14B618467B /* ui_series_fireemblem */), 
+        ui_series_id: the_csk_collection_api::Hash40Type::Overwrite(smash::hash40("ui_series_rwby")), 
         fighter_type: the_csk_collection_api::Hash40Type::Overwrite(0x1353795179 /* fighter_type_normal */), 
         alt_chara_id: the_csk_collection_api::Hash40Type::Overwrite(0x0), 
         shop_item_tag: the_csk_collection_api::Hash40Type::Overwrite(0x0), 
