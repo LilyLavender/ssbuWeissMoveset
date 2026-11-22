@@ -267,6 +267,42 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
         ..std::default::Default::default()
     });
 
+    the_csk_collection_api::add_bgm_db_entry_info(&the_csk_collection_api::BgmDatabaseRootEntry {
+        ui_bgm_id: smash::hash40("ui_bgm_z17_f_weiss"),
+        clone_from_ui_bgm_id: Some(smash::hash40("ui_bgm_z17_f_marth")),
+        stream_set_id: the_csk_collection_api::Hash40Type::Overwrite(smash::hash40("set_z17_f_weiss")),
+        ..std::default::Default::default()
+    });
+    the_csk_collection_api::add_stream_set_entry_info(&the_csk_collection_api::StreamSetEntry {
+        stream_set_id: smash::hash40("set_z17_f_weiss"),
+        info0: the_csk_collection_api::Hash40Type::Overwrite(smash::hash40("info_z17_f_weiss")),
+        ..std::default::Default::default()
+    });
+    the_csk_collection_api::add_assigned_info_entry_info(&the_csk_collection_api::AssignedInfoEntry {
+        info_id: smash::hash40("info_z17_f_weiss"),
+        stream_id: the_csk_collection_api::Hash40Type::Overwrite(smash::hash40("stream_z17_f_weiss")),
+        condition: the_csk_collection_api::Hash40Type::Overwrite(smash::hash40("sound_condition_none")),
+        condition_process: the_csk_collection_api::Hash40Type::Overwrite(smash::hash40("sound_condition_process_add")),
+        change_fadeout_frame: the_csk_collection_api::IntType::Overwrite(60),
+        menu_change_fadeout_frame: the_csk_collection_api::IntType::Overwrite(60),
+        ..std::default::Default::default()
+    });
+    the_csk_collection_api::add_stream_property_entry_info(&the_csk_collection_api::StreamPropertyEntry {
+        stream_id: smash::hash40("stream_z17_f_weiss"),
+        data_name0: the_csk_collection_api::StringType::Overwrite(the_csk_collection_api::CStrCSK::new("z17_f_weiss")),
+        ..std::default::Default::default()
+    });
+    the_csk_collection_api::add_new_bgm_property_entry(&smash_bgm_property::BgmPropertyEntry {
+        stream_name: smash_bgm_property::Hash40::new("z17_f_weiss"),
+        loop_start_ms: 0,
+        loop_start_sample: 0,
+        loop_end_ms: 0,
+        loop_end_sample: 0,
+        duration_ms: 6464,
+        duration_sample: 310272,
+    });
+    the_csk_collection_api::set_fighter_jingle(smash::hash40("ui_chara_weiss"), "z17_f_weiss");
+
     the_csk_collection_api::add_chara_layout_db_entry_info(the_csk_collection_api::CharacterLayoutDatabaseEntry {
         ui_layout_id: smash::hash40("ui_chara_weiss_00"), 
         ui_chara_id: the_csk_collection_api::Hash40Type::Overwrite(smash::hash40("ui_chara_weiss")),
