@@ -119,6 +119,22 @@ pub const ICESHARD_SURFACE_LOOKAHEAD: f32 = 1.5;        // Frames of travel the 
 pub const ICESHARD_ASSIST_AIM_Y: f32 = 6.0;             // Height above an assist or pokemon to aim at
 pub const ICESHARD_BOSS_AIM_Y: f32 = 15.0;              // Height above a boss to aim at
 
+// Final Smash
+pub const FINAL_GIGAS_SUMMON_FRAME: i32 = 30;           // Frame of start anim Gigas is summoned on
+pub const FINAL_FRAME_LIMIT: i32 = 360;                 // Frames before Weiss leaves start pose (failsafe)
+pub const FINAL_GIGAS_OFFSET_X: f32 = -31.0;            // Gigas offset x relative to Weiss
+pub const FINAL_GIGAS_FLOOR_RAY_UP: f32 = 5.0;          // Height raycheck starts at
+pub const FINAL_GIGAS_FLOOR_RAY_LENGTH: f32 = 60.0;     // Length of raycheck
+pub const FINAL_GIGAS_SCALE: f32 = 2.6;                 // Gigas size mul
+pub const FINAL_GIGAS_FLASH_FRAMES: i32 = 14;           // Frames Gigas flashes for
+pub const FINAL_GIGAS_STARTUP_FRAMES: i32 = 12;         // Frames of startup before swing
+pub const FINAL_GIGAS_FADE_FRAMES: i32 = 20;            // Frames fadeout takes
+pub const FINAL_GIGAS_GLYPH_SIZE: f32 = 2.0;            // Summoning glyph size mul
+// Final smash consts
+pub const FINAL_HIT_TYPE_STARTUP: i32 = 0;      // Final startup "hit"
+pub const FINAL_HIT_TYPE_PARALYZER: i32 = 1;    // Final paralyzing hit
+pub const FINAL_HIT_TYPE_LAUNCHER: i32 = 2;     // Final launching hit
+
 // Params
 pub const PARAM_ATTACK_COMBO_MAX: i32 = 3;
 pub const PARAM_COMBO_ATTACK_12_END: f32 = 36.0;
