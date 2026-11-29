@@ -30,11 +30,11 @@ unsafe extern "C" fn marth_effect_attackairn(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 13.0);
     if macros::is_excute(agent) {
         macros::EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 4, 13, 12, 2, -12, 0, 0.5, true);
-        macros::EFFECT_FOLLOW(agent, Hash40::new("marth_breaker_sting"), Hash40::new("sword1"), 0, 0.5, 10, -5, 0, 0, 0.2, true);
+        macros::EFFECT_FOLLOW(agent, Hash40::new("weiss_lance_attack"), Hash40::new("sword1"), 0, 0, 13, 0, 0, 0, 1.0, true);
     }
     frame(agent.lua_state_agent, 19.0);
     if macros::is_excute(agent) {
-        macros::EFFECT_OFF_KIND(agent, Hash40::new("marth_breaker_sting"), false, false);
+        macros::EFFECT_OFF_KIND(agent, Hash40::new("weiss_lance_attack"), false, false);
     }
 }
 
