@@ -133,6 +133,12 @@ unsafe extern "C" fn marth_escape_air_main_loop(fighter: &mut L2CFighterCommon) 
     0.into()
 }
 
+unsafe extern "C" fn marth_escape_air_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let boma = fighter.module_accessor;
+    helper::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_AIR_DASH_ANGLE));
+    0.into()
+}
+
 unsafe extern "C" fn marth_escape_air_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     
@@ -165,9 +171,13 @@ pub fn install() {
         .status(Pre, *FIGHTER_STATUS_KIND_ESCAPE_AIR, marth_escape_air_pre)
         .status(Main, *FIGHTER_STATUS_KIND_ESCAPE_AIR, marth_escape_air_main)
         .status(End, *FIGHTER_STATUS_KIND_ESCAPE_AIR, marth_escape_air_end)
+        .status(Exec, *FIGHTER_STATUS_KIND_ESCAPE_AIR, marth_escape_air_exec)
+        .status(ExecStop, *FIGHTER_STATUS_KIND_ESCAPE_AIR, marth_escape_air_exec)
         .status(Pre, *FIGHTER_STATUS_KIND_ESCAPE_AIR_SLIDE, marth_escape_air_pre)
         .status(Main, *FIGHTER_STATUS_KIND_ESCAPE_AIR_SLIDE, marth_escape_air_main)
         .status(End, *FIGHTER_STATUS_KIND_ESCAPE_AIR_SLIDE, marth_escape_air_end)
+        .status(Exec, *FIGHTER_STATUS_KIND_ESCAPE_AIR_SLIDE, marth_escape_air_exec)
+        .status(ExecStop, *FIGHTER_STATUS_KIND_ESCAPE_AIR_SLIDE, marth_escape_air_exec)
         .game_acmd("game_escapeair", marth_game_escapeair, Default)
         .game_acmd("game_escapeairslide", marth_game_escapeair, Default)
         .sound_acmd("sound_escapeair", marth_sound_escapeair, Default)

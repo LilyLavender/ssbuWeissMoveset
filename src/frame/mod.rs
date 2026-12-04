@@ -28,14 +28,8 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
         WorkModule::off_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_AIR_DASH_CARRY);
     }
 
-    // Tilt body during airdash and up b
-    let status = StatusModule::status_kind(boma);
-    if status == *FIGHTER_STATUS_KIND_ESCAPE_AIR
-    || status == *FIGHTER_STATUS_KIND_ESCAPE_AIR_SLIDE {
-        helper::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_AIR_DASH_ANGLE));
-    } else if status == *FIGHTER_STATUS_KIND_SPECIAL_HI {
-        helper::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_TILT));
-    }
+    // Tilt body during up b
+    marth_tilt(fighter);
 
     // Handle entry glyph
     helper::entry_glyph_tick(boma);
@@ -86,6 +80,14 @@ unsafe extern "C" fn marth_frame(fighter: &mut L2CFighterCommon) {
         macros::EFFECT_FOLLOW_ALPHA(fighter, Hash40::new("sys_aura_light"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 4.0, true, 1.0);
         macros::LAST_EFFECT_SET_COLOR(fighter, r, g, b);
         WorkModule::set_int(fighter.module_accessor, 0, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_EFFECT_COUNT);
+    }
+}
+
+// Tilt body during up b
+unsafe extern "C" fn marth_tilt(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.module_accessor;
+    if StatusModule::status_kind(boma) == *FIGHTER_STATUS_KIND_SPECIAL_HI {
+        helper::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_TILT));
     }
 }
 
@@ -142,5 +144,7 @@ pub fn install() {
     Agent::new("marth")
         .set_costume(marked_costumes())
         .on_line(Main, marth_frame)
+        .on_line(Exec, marth_tilt)
+        .on_line(ExecStop, marth_tilt)
         .install();
 }

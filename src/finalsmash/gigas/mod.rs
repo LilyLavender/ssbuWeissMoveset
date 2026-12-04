@@ -171,6 +171,14 @@ unsafe extern "C" fn marth_gigas_end(weapon: &mut L2CWeaponCommon) -> L2CValue {
     0.into()
 }
 
+unsafe extern "C" fn marth_gigas_exec(weapon: &mut L2CWeaponCommon) -> L2CValue {
+    let owner_boma = helper::get_owner_boma(weapon.module_accessor);
+    if WorkModule::is_flag(owner_boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_FINAL_GIGAS_ACTIVE) {
+        place_gigas(weapon.module_accessor, owner_boma);
+    }
+    0.into()
+}
+
 // ACMD
 unsafe extern "C" fn blank_acmd(_agent: &mut L2CAgentBase) {}
 
@@ -179,9 +187,13 @@ pub fn install() {
         .status(Pre, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL, marth_gigas_pre)
         .status(Main, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL, marth_gigas_main)
         .status(End, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL, marth_gigas_end)
+        .status(Exec, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL, marth_gigas_exec)
+        .status(ExecStop, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL, marth_gigas_exec)
         .status(Pre, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL_ATTACK, marth_gigas_pre)
         .status(Main, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL_ATTACK, marth_gigas_main)
         .status(End, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL_ATTACK, marth_gigas_end)
+        .status(Exec, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL_ATTACK, marth_gigas_exec)
+        .status(ExecStop, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL_ATTACK, marth_gigas_exec)
         .game_acmd("game_attackmax", blank_acmd, Default)
         .game_acmd("game_attackairmax", blank_acmd, Default)
         .effect_acmd("effect_attackmax", blank_acmd, Default)

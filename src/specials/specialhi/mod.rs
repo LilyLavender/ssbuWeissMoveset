@@ -111,7 +111,6 @@ unsafe extern "C" fn marth_specialhi_main_loop(fighter: &mut L2CFighterCommon) -
     };
     sv_kinetic_energy!(set_speed, fighter, *FIGHTER_KINETIC_ENERGY_ID_MOTION, angle.cos() * speed * PostureModule::lr(boma), angle.sin() * speed);
     WorkModule::set_float(boma, tilt, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_TILT);
-    helper::apply_body_tilt(boma, tilt);
 
     // Lunge
     if status_frame == SPECIAL_HI_STARTUP_FRAMES {
