@@ -141,8 +141,7 @@ unsafe fn reset_kinetics(fighter: &mut L2CFighterCommon) {
 }
 
 pub fn install() {
-    Agent::new("marth")
-        .set_costume(marked_costumes())
+    Agent::new("weiss")
         .on_line(Main, marth_frame)
         .install();
 }

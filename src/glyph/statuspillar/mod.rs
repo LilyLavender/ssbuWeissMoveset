@@ -55,7 +55,7 @@ unsafe extern "C" fn marth_glyph_pillar_end(weapon: &mut L2CWeaponCommon) -> L2C
 }
 
 pub fn install() {
-    Agent::new("marth_glyph")
+    Agent::new("weiss_glyph")
         .status(Pre, WEAPON_MARTH_GLYPH_STATUS_KIND_PILLAR, marth_glyph_pillar_pre)
         .status(Main, WEAPON_MARTH_GLYPH_STATUS_KIND_PILLAR, marth_glyph_pillar_main)
         .status(End, WEAPON_MARTH_GLYPH_STATUS_KIND_PILLAR, marth_glyph_pillar_end)

@@ -40,7 +40,9 @@ pub unsafe extern "C" fn get_glyph_type(o_boma: *mut BattleObjectModuleAccessor)
 // Spawns glyph article (SHOULD ALWAYS BE USED INSTEAD OF generate_article TO HANDLE ITS TYPE)
 pub unsafe extern "C" fn spawn_glyph(o_boma: *mut BattleObjectModuleAccessor, glyph_type: i32) {
     WorkModule::set_int(o_boma, glyph_type, FIGHTER_MARTH_INSTANCE_WORK_ID_INT_GLYPH_REQUEST_TYPE);
-    ArticleModule::generate_article(o_boma, FIGHTER_MARTH_GENERATE_ARTICLE_GLYPH, false, -1);
+    if let Some(glyph) = glyph_article_id() {
+        ArticleModule::generate_article(o_boma, glyph, false, -1);
+    }
 }
 
 // Get owner boma given glyph boma

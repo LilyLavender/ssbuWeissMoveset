@@ -40,8 +40,7 @@ unsafe extern "C" fn marth_effect_throwf(agent: &mut L2CAgentBase) {
 }
 
 pub fn install() {
-    Agent::new("marth")
-        .set_costume(marked_costumes())
+    Agent::new("weiss")
         .game_acmd("game_throwf", marth_game_throwf, Default)
         .effect_acmd("effect_throwf", marth_effect_throwf, Default)
         .install();

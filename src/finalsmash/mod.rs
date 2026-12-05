@@ -49,7 +49,9 @@ unsafe extern "C" fn marth_final_main_loop(fighter: &mut L2CFighterCommon) -> L2
 
     // Summon, set camera
     if frame == FINAL_GIGAS_SUMMON_FRAME {
-        ArticleModule::generate_article(boma, FIGHTER_MARTH_GENERATE_ARTICLE_GIGAS, false, -1);
+        if let Some(gigas) = gigas_article_id() {
+            ArticleModule::generate_article(boma, gigas, false, -1);
+        }
         SoundModule::play_se(boma, Hash40::new("se_marth_appear01"), true, false, false, false, smash::app::enSEType(0));
         if PostureModule::lr(boma) > 0.0 {
             camera!(fighter, *MA_MSC_CMD_CAMERA_CAM_RECT, 55, -50, 45, 0);
@@ -104,7 +106,9 @@ unsafe extern "C" fn marth_final_end(fighter: &mut L2CFighterCommon) -> L2CValue
     EffectModule::kill_kind(boma, Hash40::new("marth_final_line_bg"), false, true);
 
     if !WorkModule::is_flag(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLAG_FINAL_GIGAS_DONE) {
-        ArticleModule::remove_exist(boma, FIGHTER_MARTH_GENERATE_ARTICLE_GIGAS, smash::app::ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));
+        if let Some(gigas) = gigas_article_id() {
+            ArticleModule::remove_exist(boma, gigas, smash::app::ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));
+        }
         gigas::remove_gigas_glyph(boma);
     }
     notify_event_msc_cmd!(fighter, Hash40::new("fighter_msc_cmd_self_end_final"));
@@ -112,8 +116,7 @@ unsafe extern "C" fn marth_final_end(fighter: &mut L2CFighterCommon) -> L2CValue
 }
 
 pub fn install() {
-    Agent::new("marth")
-        .set_costume(marked_costumes())
+    Agent::new("weiss")
         .status(Main, *FIGHTER_STATUS_KIND_FINAL, marth_final_main)
         .status(End, *FIGHTER_STATUS_KIND_FINAL, marth_final_end)
         .install();

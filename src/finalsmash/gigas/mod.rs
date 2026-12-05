@@ -183,7 +183,7 @@ unsafe extern "C" fn marth_gigas_exec(weapon: &mut L2CWeaponCommon) -> L2CValue 
 unsafe extern "C" fn blank_acmd(_agent: &mut L2CAgentBase) {}
 
 pub fn install() {
-    Agent::new("marth_gigas")
+    Agent::new("weiss_gigas")
         .status(Pre, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL, marth_gigas_pre)
         .status(Main, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL, marth_gigas_main)
         .status(End, *WEAPON_PIT_HORSE_STATUS_KIND_FINAL, marth_gigas_end)

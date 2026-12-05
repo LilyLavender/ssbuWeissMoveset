@@ -392,8 +392,7 @@ unsafe extern "C" fn marth_effect_entryr(agent: &mut L2CAgentBase) {
 }
 
 pub fn install() {
-    Agent::new("marth")
-        .set_costume(marked_costumes())
+    Agent::new("weiss")
         .game_acmd("game_attack11", marth_game_attack11, Default)
         .effect_acmd("effect_attack11", marth_effect_attack11, Default)
         .sound_acmd("sound_attack11", marth_sound_attack11, Default)

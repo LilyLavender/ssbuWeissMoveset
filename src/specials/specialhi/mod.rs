@@ -238,8 +238,7 @@ unsafe extern "C" fn marth_sound_specialairhi(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn marth_expression_specialhi(_agent: &mut L2CAgentBase) {}
 
 pub fn install() {
-    Agent::new("marth")
-        .set_costume(marked_costumes())
+    Agent::new("weiss")
         .status(Init, *FIGHTER_STATUS_KIND_SPECIAL_HI, marth_specialhi_init)
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_HI, marth_specialhi_pre)
         .status(Main, *FIGHTER_STATUS_KIND_SPECIAL_HI, marth_specialhi_main)

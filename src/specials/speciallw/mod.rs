@@ -458,8 +458,7 @@ unsafe extern "C" fn marth_sound_specialairlw(agent: &mut L2CAgentBase) {
 }
 
 pub fn install() {
-    Agent::new("marth")
-        .set_costume(marked_costumes())
+    Agent::new("weiss")
         .status(Main, *FIGHTER_STATUS_KIND_SPECIAL_LW, marth_speciallw_main)
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_LW, marth_speciallw_pre)
         .status(End, *FIGHTER_STATUS_KIND_SPECIAL_LW, marth_speciallw_end)

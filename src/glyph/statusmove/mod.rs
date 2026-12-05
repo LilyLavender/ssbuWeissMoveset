@@ -318,7 +318,7 @@ unsafe extern "C" fn marth_glyph_effect_move(agent: &mut L2CAgentBase) {
 }
 
 pub fn install() {
-    Agent::new("marth_glyph")
+    Agent::new("weiss_glyph")
         .status(Pre, WEAPON_MARTH_GLYPH_STATUS_KIND_ICESHARD, marth_glyph_move_pre)
         .status(Main, WEAPON_MARTH_GLYPH_STATUS_KIND_ICESHARD, marth_glyph_move_main)
         .status(End, WEAPON_MARTH_GLYPH_STATUS_KIND_ICESHARD, marth_glyph_move_end)

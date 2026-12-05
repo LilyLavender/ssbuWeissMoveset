@@ -166,8 +166,7 @@ unsafe extern "C" fn marth_game_escapeair(_agent: &mut L2CAgentBase) {}
 unsafe extern "C" fn marth_sound_escapeair(_agent: &mut L2CAgentBase) {}
 
 pub fn install() {
-    Agent::new("marth")
-        .set_costume(marked_costumes())
+    Agent::new("weiss")
         .status(Pre, *FIGHTER_STATUS_KIND_ESCAPE_AIR, marth_escape_air_pre)
         .status(Main, *FIGHTER_STATUS_KIND_ESCAPE_AIR, marth_escape_air_main)
         .status(End, *FIGHTER_STATUS_KIND_ESCAPE_AIR, marth_escape_air_end)

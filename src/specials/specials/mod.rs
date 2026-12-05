@@ -163,8 +163,7 @@ unsafe extern "C" fn marth_effect_specials1(agent: &mut L2CAgentBase) {
 }
 
 pub fn install() {
-    Agent::new("marth")
-        .set_costume(marked_costumes())
+    Agent::new("weiss")
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_S, marth_specials_pre)
         .status(Main, *FIGHTER_STATUS_KIND_SPECIAL_S, marth_specials_main)
         .status(End, *FIGHTER_STATUS_KIND_SPECIAL_S, marth_specials_end)

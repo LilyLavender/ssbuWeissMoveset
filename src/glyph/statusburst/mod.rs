@@ -46,7 +46,7 @@ unsafe extern "C" fn marth_glyph_burst_end(weapon: &mut L2CWeaponCommon) -> L2CV
 }
 
 pub fn install() {
-    Agent::new("marth_glyph")
+    Agent::new("weiss_glyph")
         .status(Pre, WEAPON_MARTH_GLYPH_STATUS_KIND_BURST, marth_glyph_burst_pre)
         .status(Main, WEAPON_MARTH_GLYPH_STATUS_KIND_BURST, marth_glyph_burst_main)
         .status(End, WEAPON_MARTH_GLYPH_STATUS_KIND_BURST, marth_glyph_burst_end)

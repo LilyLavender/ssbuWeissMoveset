@@ -171,7 +171,7 @@ unsafe extern "C" fn marth_glyph_end(weapon: &mut L2CWeaponCommon) -> L2CValue {
 unsafe extern "C" fn marth_glyph_effect_glyph(_agent: &mut L2CAgentBase) {}
 
 pub fn install() {
-    Agent::new("marth_glyph")
+    Agent::new("weiss_glyph")
         .status(Pre, WEAPON_MARTH_GLYPH_STATUS_KIND_GLYPH, marth_glyph_pre)
         .status(Main, WEAPON_MARTH_GLYPH_STATUS_KIND_GLYPH, marth_glyph_main)
         .status(End, WEAPON_MARTH_GLYPH_STATUS_KIND_GLYPH, marth_glyph_end)
