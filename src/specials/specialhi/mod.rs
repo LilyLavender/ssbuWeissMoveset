@@ -194,6 +194,18 @@ unsafe extern "C" fn marth_specialhi_init(_fighter: &mut L2CFighterCommon) -> L2
     0.into()
 }
 
+unsafe extern "C" fn marth_specialhi_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let boma = fighter.module_accessor;
+    helper::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_TILT));
+    smashline::original_status(Exec, fighter, *FIGHTER_STATUS_KIND_SPECIAL_HI)(fighter)
+}
+
+unsafe extern "C" fn marth_specialhi_exec_stop(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let boma = fighter.module_accessor;
+    helper::apply_body_tilt(boma, WorkModule::get_float(boma, FIGHTER_MARTH_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_TILT));
+    0.into()
+}
+
 // ACMD
 unsafe extern "C" fn marth_game_specialhi(_agent: &mut L2CAgentBase) {}
 
@@ -232,6 +244,8 @@ pub fn install() {
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_HI, marth_specialhi_pre)
         .status(Main, *FIGHTER_STATUS_KIND_SPECIAL_HI, marth_specialhi_main)
         .status(End, *FIGHTER_STATUS_KIND_SPECIAL_HI, marth_specialhi_end)
+        .status(Exec, *FIGHTER_STATUS_KIND_SPECIAL_HI, marth_specialhi_exec)
+        .status(ExecStop, *FIGHTER_STATUS_KIND_SPECIAL_HI, marth_specialhi_exec_stop)
         .game_acmd("game_specialhi", marth_game_specialhi, Default)
         .game_acmd("game_specialairhi", marth_game_specialhi, Default)
         .effect_acmd("effect_specialhi", marth_effect_specialhi, Default)

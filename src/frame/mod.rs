@@ -144,7 +144,5 @@ pub fn install() {
     Agent::new("marth")
         .set_costume(marked_costumes())
         .on_line(Main, marth_frame)
-        .on_line(Exec, marth_tilt)
-        .on_line(ExecStop, marth_tilt)
         .install();
 }
